@@ -2,353 +2,265 @@ import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   X,
-  ArrowLeft,
-  ChevronRight,
-  Bone,
+  Layers,
   Activity,
-  Network,
+  Droplets,
+  Zap,
   Stethoscope,
   Users,
+  ChevronDown,
+  Microscope,
+  HeartPulse,
   HelpCircle,
-  Eye,
-  EyeOff,
-  CheckCircle2,
 } from 'lucide-react'
-import { STUDY_TOPICS } from '../data/bodyAnatomyData'
-
-const TOPIC_ICONS = {
-  osteology: Bone,
-  muscles: Activity,
-  neurovascular: Network,
-  clinical: Stethoscope,
-  sexSpecific: Users,
-  viva: HelpCircle,
-}
 
 export default function StudyOptionsPanel({
   part,
-  showSkeleton,
-  sex,
-  spotterMode,
+  sex = 'male',
+  spotterMode = false,
+  onOpenMicroView,
+  onOpenHeartCutaway,
   onClose,
 }) {
-  const [selectedTopicId, setSelectedTopicId] = useState(null)
-  const [revealedViva, setRevealedViva] = useState({})
-  const [pickedOption, setPickedOption] = useState(null)
-  const [compareOppositeSex, setCompareOppositeSex] = useState(false)
+  const [openKey, setOpenKey] = useState('layers')
 
   useEffect(() => {
-    setSelectedTopicId(null)
-    setRevealedViva({})
-    setPickedOption(null)
-    setCompareOppositeSex(false)
+    setOpenKey('layers')
   }, [part?.id])
 
-  const displayName = spotterMode
-    ? 'Unlabeled Structure'
-    : !showSkeleton && part?.bodyName
-      ? part.bodyName
-      : part?.name
-
-  const activeSexKey = compareOppositeSex
-    ? sex === 'female'
-      ? 'male'
-      : 'female'
-    : sex
-
-  const activeTopicMeta = STUDY_TOPICS.find((t) => t.id === selectedTopicId)
-  const topicContent = part && selectedTopicId ? part.topics[selectedTopicId] : null
+  const sections = part
+    ? [
+        {
+          key: 'layers',
+          title: 'Layers & Structure',
+          subtitle: 'Anatomical subdivisions & key landmarks',
+          icon: Layers,
+          content: (
+            <ul className="space-y-2 text-[13px] text-[#3E3831] leading-relaxed">
+              {part.layers.map((item, idx) => (
+                <li key={idx} className="flex items-start gap-2.5">
+                  <span
+                    className="w-1.5 h-1.5 rounded-full mt-2 shrink-0"
+                    style={{ backgroundColor: part.color }}
+                  />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          ),
+        },
+        {
+          key: 'blood',
+          title: 'Blood Supply & Cells',
+          subtitle: 'Arteries, veins & cellular physiology',
+          icon: Droplets,
+          content: (
+            <p className="text-[13px] text-[#3E3831] leading-relaxed">
+              {part.topics?.blood || part.overview?.keyFact}
+            </p>
+          ),
+        },
+        {
+          key: 'nerves',
+          title: 'Nerve Supply',
+          subtitle: 'Motor, sensory & autonomic roots',
+          icon: Zap,
+          content: (
+            <p className="text-[13px] text-[#3E3831] leading-relaxed">
+              {part.topics?.nerves}
+            </p>
+          ),
+        },
+        {
+          key: 'clinical',
+          title: 'Clinical Anatomy',
+          subtitle: 'Exam signs, trauma & procedures',
+          icon: Stethoscope,
+          content: (
+            <ul className="space-y-2 text-[13px] text-[#3E3831] leading-relaxed">
+              {part.clinical.map((item, idx) => (
+                <li key={idx} className="flex items-start gap-2">
+                  <span className="font-mono text-[10px] text-[#1E3A8A] mt-1 shrink-0">
+                    0{idx + 1}
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          ),
+        },
+        {
+          key: 'sexDiff',
+          title: 'Male & Female Comparison',
+          subtitle: `Viewing ${sex === 'female' ? 'Female' : 'Male'} + opposite-sex note`,
+          icon: Users,
+          content: (
+            <div className="space-y-2.5 text-[13px] text-[#3E3831] leading-relaxed">
+              <div className="p-2.5 rounded-xl bg-[#F4EFE5] border border-[#E2DACB]">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-[#1E3A8A] block mb-1">
+                  Male
+                </span>
+                <p>{part.topics?.sexDiff?.male}</p>
+              </div>
+              <div className="p-2.5 rounded-xl bg-[#F4EFE5] border border-[#E2DACB]">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-[#9D174D] block mb-1">
+                  Female
+                </span>
+                <p>{part.topics?.sexDiff?.female}</p>
+              </div>
+            </div>
+          ),
+        },
+        {
+          key: 'viva',
+          title: 'High-Yield Viva Q&A',
+          subtitle: `${part.viva.length} exam recall questions`,
+          icon: HelpCircle,
+          content: (
+            <div className="space-y-3 text-[13px] leading-relaxed">
+              {part.viva.map((item, idx) => (
+                <div key={idx} className="p-2.5 rounded-xl bg-[#F4EFE5] border border-[#E2DACB]">
+                  <p className="font-medium text-[#1C1917] mb-1">{item.q}</p>
+                  <p className="text-[#4C453D]">{item.a}</p>
+                </div>
+              ))}
+            </div>
+          ),
+        },
+      ]
+    : []
 
   return (
     <AnimatePresence>
       {part && (
         <motion.aside
-          initial={{ opacity: 0, y: 28 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 24 }}
-          transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-          aria-label="Study options"
-          className="fixed z-30 left-3 right-3 bottom-[max(5.1rem,calc(env(safe-area-inset-bottom)+4.8rem))] max-h-[56dvh] lg:left-auto lg:top-20 lg:right-5 lg:bottom-24 lg:w-96 xl:w-105 lg:max-h-none flex flex-col rounded-3xl bg-[#fffefb]/92 backdrop-blur-xl border border-[#dfdbd0] shadow-[0_24px_70px_-24px_rgba(31,36,33,0.22)] overflow-hidden"
+          key={part.id}
+          initial={{ opacity: 0, x: -24 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -24 }}
+          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed z-40 bottom-0 inset-x-0 max-h-[60vh] rounded-t-3xl lg:rounded-3xl lg:inset-x-auto lg:left-6 lg:top-20 lg:bottom-28 lg:max-h-none lg:w-[min(39vw,480px)] bg-[#FFFDF8] border border-[#D8CFC0] shadow-[0_24px_60px_-20px_rgba(28,25,23,0.32)] flex flex-col overflow-hidden"
         >
           {/* Header */}
-          <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3.5 border-b border-[#e9e5db] shrink-0">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#2d635b]">
-                  {part.regionTag}
-                </span>
-                <span className="font-mono text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-full bg-[#2d635b]/8 text-[#2d635b]">
-                  {sex === 'female' ? 'Female' : 'Male'}
-                </span>
+          <div className="px-5 pt-5 pb-4 border-b border-[#E7E0D3] shrink-0">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2 mb-1.5">
+                  <span
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: part.color }}
+                  />
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#7A7063]">
+                    {part.system} · {sex === 'female' ? 'Female' : 'Male'}
+                  </span>
+                </div>
+                <h2 className="font-serif text-2xl sm:text-[26px] font-medium text-[#1C1917] leading-tight">
+                  {spotterMode ? `Region 0${part.peelOrder} — Identify` : part.name}
+                </h2>
+                {!spotterMode && (
+                  <p className="font-serif italic text-xs text-[#6B6257] mt-0.5">
+                    {part.latinName}
+                  </p>
+                )}
               </div>
-              <h2 className="font-serif text-2xl font-medium text-[#1f2421] leading-tight">
-                {displayName}
-              </h2>
-              {!spotterMode && (
-                <p className="font-serif italic text-xs text-[#6a726c] mt-0.5">
-                  {part.latinName}
-                </p>
-              )}
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close study panel"
+                className="p-2 rounded-full bg-[#F3EEE4] hover:bg-[#1C1917] text-[#4C453D] hover:text-[#FFFDF8] transition-colors cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
 
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close panel"
-              className="w-9 h-9 rounded-full flex items-center justify-center text-[#5c645e] hover:text-[#1f2421] hover:bg-[#eeebe3] transition-colors shrink-0 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
+            {/* Action jump buttons for deep 3D inspections */}
+            <div className="mt-3 flex flex-wrap gap-2">
+              {part.microView === 'skin' && (
+                <button
+                  type="button"
+                  onClick={() => onOpenMicroView('skin')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1E3A8A] text-[#FFFDF8] text-xs font-medium cursor-pointer hover:bg-[#1C1917] transition-colors"
+                >
+                  <Microscope className="w-3.5 h-3.5" />
+                  <span>Open 3D Skin Cross-Section</span>
+                </button>
+              )}
+              {part.microView === 'blood' && (
+                <button
+                  type="button"
+                  onClick={() => onOpenMicroView('blood')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#991B1B] text-[#FFFDF8] text-xs font-medium cursor-pointer hover:bg-[#1C1917] transition-colors"
+                >
+                  <Activity className="w-3.5 h-3.5" />
+                  <span>Open 3D Blood Cells Vessel</span>
+                </button>
+              )}
+              {part.hasHeartCutaway && (
+                <button
+                  type="button"
+                  onClick={onOpenHeartCutaway}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#9F1239] text-[#FFFDF8] text-xs font-medium cursor-pointer hover:bg-[#1C1917] transition-colors"
+                >
+                  <HeartPulse className="w-3.5 h-3.5" />
+                  <span>Open Heart Cutaway</span>
+                </button>
+              )}
+            </div>
           </div>
 
-          {/* Body: Options Picker OR Selected Study Topic */}
-          <div className="flex-1 overflow-y-auto calm-scroll p-5">
-            <AnimatePresence mode="wait">
-              {!selectedTopicId ? (
-                <motion.div
-                  key="options-picker"
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.18 }}
-                  className="space-y-2.5"
-                >
-                  <p className="text-xs text-[#5c645e] mb-3">
-                    {spotterMode
-                      ? part.spotterHint
-                      : 'Choose what you would like to study about this region:'}
-                  </p>
-
-                  {STUDY_TOPICS.map((topic) => {
-                    const Icon = TOPIC_ICONS[topic.id] || Bone
-                    const subtitle =
-                      topic.id === 'sexSpecific'
-                        ? `${sex === 'female' ? 'Female' : 'Male'} anatomy & opposite-sex comparison`
-                        : topic.description
-
-                    return (
-                      <button
-                        type="button"
-                        key={topic.id}
-                        onClick={() => setSelectedTopicId(topic.id)}
-                        className="group w-full min-h-14 flex items-center gap-3.5 px-4 py-3 rounded-2xl bg-[#f7f4ee] hover:bg-[#2d635b]/8 border border-[#e5e0d5] hover:border-[#2d635b]/35 text-left transition-all duration-200 cursor-pointer"
-                      >
-                        <span className="w-9 h-9 rounded-xl bg-[#fffefb] border border-[#e5e0d5] group-hover:border-[#2d635b]/30 flex items-center justify-center text-[#2d635b] shrink-0 transition-colors">
-                          <Icon className="w-4 h-4" />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-sm font-medium text-[#1f2421] leading-snug">
-                            {topic.label}
-                          </span>
-                          <span className="block text-[11px] text-[#666e68] mt-0.5 leading-snug">
-                            {subtitle}
-                          </span>
-                        </span>
-                        <ChevronRight className="w-4 h-4 text-[#8c948e] group-hover:text-[#2d635b] group-hover:translate-x-0.5 transition-all shrink-0" />
-                      </button>
-                    )
-                  })}
-                </motion.div>
-              ) : (
-                <motion.div
-                  key={`topic-${selectedTopicId}`}
-                  initial={{ opacity: 0, x: 10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -10 }}
-                  transition={{ duration: 0.2 }}
-                  className="space-y-4"
-                >
-                  {/* Back + Quick Topic Jump */}
-                  <div className="flex items-center justify-between gap-2">
+          {/* Scrollable Accordion Options */}
+          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-2.5">
+            {spotterMode ? (
+              <div className="p-4 rounded-2xl bg-[#F4EFE5] border border-[#DFD7C8] text-sm text-[#3E3831]">
+                <p className="font-mono text-[10px] uppercase tracking-widest text-[#1E3A8A] mb-1.5">
+                  Blind Spotter Hint
+                </p>
+                <p>{part.spotterHint}</p>
+              </div>
+            ) : (
+              sections.map((sec) => {
+                const Icon = sec.icon
+                const isOpen = openKey === sec.key
+                return (
+                  <div
+                    key={sec.key}
+                    className={`rounded-2xl border transition-colors ${
+                      isOpen
+                        ? 'bg-[#FBF8F1] border-[#CFC6B6]'
+                        : 'bg-[#F4EFE5]/70 border-[#E5DDD0] hover:border-[#CFC6B6]'
+                    }`}
+                  >
                     <button
                       type="button"
-                      onClick={() => setSelectedTopicId(null)}
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#2d635b] hover:text-[#1f2421] transition-colors cursor-pointer py-1"
+                      onClick={() => setOpenKey(isOpen ? '' : sec.key)}
+                      className="w-full px-4 py-3 flex items-center gap-3 text-left cursor-pointer"
                     >
-                      <ArrowLeft className="w-3.5 h-3.5" />
-                      <span>All study options</span>
-                    </button>
-                    <span className="font-mono text-[10px] uppercase tracking-widest text-[#7a827c]">
-                      {activeTopicMeta?.shortLabel}
-                    </span>
-                  </div>
-
-                  {/* Quick Topic Pill Strip */}
-                  <div className="flex flex-wrap gap-1.5">
-                    {STUDY_TOPICS.map((t) => (
-                      <button
-                        type="button"
-                        key={t.id}
-                        onClick={() => {
-                          setSelectedTopicId(t.id)
-                          setPickedOption(null)
-                        }}
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
-                          selectedTopicId === t.id
-                            ? 'bg-[#2d635b] text-[#fffefb]'
-                            : 'bg-[#f3f0e8] text-[#5c645e] hover:text-[#1f2421]'
+                      <div className="w-9 h-9 rounded-xl bg-[#FFFDF8] border border-[#E2DACB] flex items-center justify-center shrink-0 text-[#1E3A8A]">
+                        <Icon className="w-4 h-4" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-[#1C1917] leading-tight">
+                          {sec.title}
+                        </p>
+                        <p className="text-[11px] text-[#6B6257] truncate mt-0.5">
+                          {sec.subtitle}
+                        </p>
+                      </div>
+                      <ChevronDown
+                        className={`w-4 h-4 text-[#7A7063] shrink-0 transition-transform ${
+                          isOpen ? 'rotate-180' : ''
                         }`}
-                      >
-                        {t.shortLabel}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Topic Body */}
-                  {selectedTopicId === 'sexSpecific' && topicContent && (
-                    <div className="space-y-3.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-serif text-xl font-medium text-[#1f2421]">
-                          {topicContent[activeSexKey].badge}
-                        </h3>
-                        <button
-                          type="button"
-                          onClick={() => setCompareOppositeSex((p) => !p)}
-                          className="shrink-0 px-2.5 py-1 rounded-full border border-[#d6d1c6] bg-[#fffefb] text-[11px] font-medium text-[#2d635b] hover:border-[#2d635b] transition-colors cursor-pointer"
-                        >
-                          Compare {activeSexKey === 'female' ? 'Male' : 'Female'}
-                        </button>
-                      </div>
-
-                      <p className="text-xs leading-relaxed text-[#4f5751]">
-                        {topicContent[activeSexKey].summary}
-                      </p>
-
-                      <div className="space-y-2.5">
-                        {topicContent[activeSexKey].points.map((pt, i) => (
-                          <div
-                            key={i}
-                            className="p-3.5 rounded-2xl bg-[#f7f4ee] border border-[#e6e1d7] text-xs leading-relaxed text-[#2a302c]"
-                          >
-                            {pt}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {selectedTopicId === 'viva' && (
-                    <div className="space-y-4">
-                      <div className="space-y-3">
-                        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6d756f]">
-                          Oral Exam Flashcards
-                        </p>
-                        {part.topics.viva.map((item, idx) => {
-                          const open = Boolean(revealedViva[idx])
-                          return (
-                            <div
-                              key={idx}
-                              className="p-4 rounded-2xl bg-[#f7f4ee] border border-[#e6e1d7] space-y-2.5"
-                            >
-                              <p className="font-serif text-lg leading-snug text-[#1f2421]">
-                                {item.q}
-                              </p>
-                              {open && (
-                                <p className="text-xs leading-relaxed text-[#2a302c] pt-2 border-t border-[#e1dcd1]">
-                                  {item.a}
-                                </p>
-                              )}
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setRevealedViva((prev) => ({
-                                    ...prev,
-                                    [idx]: !prev[idx],
-                                  }))
-                                }
-                                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#2d635b] hover:text-[#1f2421] transition-colors cursor-pointer"
-                              >
-                                {open ? (
-                                  <>
-                                    <EyeOff className="w-3.5 h-3.5" />
-                                    <span>Hide answer</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <Eye className="w-3.5 h-3.5" />
-                                    <span>Reveal answer</span>
-                                  </>
-                                )}
-                              </button>
-                            </div>
-                          )
-                        })}
-                      </div>
-
-                      <div className="pt-2 border-t border-[#e7e2d8] space-y-3">
-                        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6d756f]">
-                          Single Best Answer
-                        </p>
-                        <p className="font-serif text-lg leading-snug text-[#1f2421]">
-                          {part.topics.recall.question}
-                        </p>
-                        <div className="space-y-2">
-                          {part.topics.recall.options.map((opt, idx) => {
-                            const isPicked = pickedOption === idx
-                            const isCorrect = idx === part.topics.recall.answerIndex
-                            let style =
-                              'bg-[#f7f4ee] border-[#e2ddd2] text-[#2a302c] hover:border-[#2d635b]/60'
-                            if (pickedOption !== null) {
-                              if (isCorrect) {
-                                style = 'bg-emerald-50 border-emerald-600/45 text-emerald-950'
-                              } else if (isPicked) {
-                                style = 'bg-rose-50 border-rose-500/45 text-rose-950'
-                              } else {
-                                style = 'bg-[#f7f4ee]/60 border-[#e9e4da] text-[#8a928c]'
-                              }
-                            }
-                            return (
-                              <button
-                                type="button"
-                                key={idx}
-                                onClick={() => setPickedOption(idx)}
-                                className={`w-full min-h-11 text-left px-3.5 py-2.5 rounded-xl border text-xs font-medium transition-colors flex items-center justify-between gap-2 cursor-pointer ${style}`}
-                              >
-                                <span>{opt}</span>
-                                {pickedOption !== null && isCorrect && (
-                                  <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-                                )}
-                              </button>
-                            )
-                          })}
-                        </div>
-                        {pickedOption !== null && (
-                          <div className="p-3.5 rounded-2xl bg-[#2d635b]/8 border border-[#2d635b]/20 text-xs leading-relaxed text-[#2a302c]">
-                            {part.topics.recall.explanation}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                  {selectedTopicId !== 'sexSpecific' &&
-                    selectedTopicId !== 'viva' &&
-                    topicContent && (
-                      <div className="space-y-3.5">
-                        <h3 className="font-serif text-xl font-medium text-[#1f2421]">
-                          {topicContent.title}
-                        </h3>
-                        <p className="text-xs leading-relaxed text-[#4f5751]">
-                          {topicContent.summary}
-                        </p>
-                        <div className="space-y-2.5">
-                          {topicContent.points.map((pt, i) => (
-                            <div
-                              key={i}
-                              className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#f7f4ee] border border-[#e6e1d7] text-xs leading-relaxed text-[#2a302c]"
-                            >
-                              <span className="font-mono text-[10px] text-[#2d635b] mt-0.5 shrink-0">
-                                0{i + 1}
-                              </span>
-                              <span>{pt}</span>
-                            </div>
-                          ))}
-                        </div>
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="px-4 pb-4 pt-1 border-t border-[#E8E1D5]">
+                        {sec.content}
                       </div>
                     )}
-                </motion.div>
-              )}
-            </AnimatePresence>
+                  </div>
+                )
+              })
+            )}
           </div>
         </motion.aside>
       )}
