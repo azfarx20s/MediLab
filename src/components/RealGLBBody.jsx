@@ -434,11 +434,12 @@ export default function RealGLBBody({
     })
   }, [systemBaseMaterials, peelOpacity])
 
+  const hideByPeel = peelOpacity <= 0.025
+
   useEffect(() => {
     const palette = getPalette()
     const hiddenSet = new Set(hiddenKeys)
     const selectedSet = new Set(selectedKeys)
-    const hideByPeel = peelOpacity <= 0.025
 
     for (let i = 0; i < meshRecords.length; i++) {
       const rec = meshRecords[i]
@@ -453,13 +454,12 @@ export default function RealGLBBody({
       } else if (isolatedCategory && isolatedCategory !== 'all') {
         rec.mesh.material = rec.category === isolatedCategory ? rec.solidMat : palette.ghost
       } else if (selectedSet.has(rec.key)) {
-        // Subtle warm highlight in the structure's own color (no flat blue blob)
         rec.mesh.material = rec.highlightMat
       } else {
         rec.mesh.material = rec.baseMat
       }
     }
-  }, [meshRecords, peelOpacity, selectedKeys, isolatedKey, isolatedCategory, hiddenKeys])
+  }, [meshRecords, hideByPeel, selectedKeys, isolatedKey, isolatedCategory, hiddenKeys])
 
   useFrame((_, delta) => {
     if (!animRef.current.active) return
