@@ -45,7 +45,7 @@ export default function LayerSidebar({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18 }}
-            className="mt-2 w-67max-h-[62vh] overflow-y-auto rounded-2xl bg-zinc-950/95 backdrop-blur-xl border border-zinc-800 shadow-2xl p-3.5 space-y-4"
+            className="fixed inset-0 z-50 bg-[#1C1917]/40 md:bg-[#1C1917]/30 md:backdrop-blur-xs"
           >
             {/* Syllabus Module Filter */}
             <div>

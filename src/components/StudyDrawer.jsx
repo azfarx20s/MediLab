@@ -41,7 +41,7 @@ export default function StudyDrawer({ part, spotterMode, onClose }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 z-40 bg-[#1C1917]/20 backdrop-blur-xs"
+            className="fixed inset-0 z-40 bg-[#1C1917]/35 md:bg-[#1C1917]/20 md:backdrop-blur-xs"
           />
 
           <motion.aside
@@ -278,7 +278,7 @@ export default function StudyDrawer({ part, spotterMode, onClose }) {
                               type="button"
                               key={idx}
                               onClick={() => setSelectedOption(idx)}
-                              className={`w-full text-left px-4 py-3 rounded-xl border text-xs font-medium transition-all duration-200 cursor-pointer flex items-center justify-between ${style}`}
+                              className={`w-full text-left px-4 py-3 rounded-xl border text-xs font-medium transition-colors duration-150 cursor-pointer flex items-center justify-between ${style}`}
                             >
                               <span>{opt}</span>
                               {selectedOption !== null && isCorrect && (

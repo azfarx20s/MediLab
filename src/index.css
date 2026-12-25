@@ -103,3 +103,41 @@ input[type="range"].atlas-slider::-moz-range-thumb {
   transform: scaleX(1);
   transform-origin: left;
 }
+@media (max-width: 767px) {
+  html,
+  body {
+    overflow-x: clip;
+    scroll-behavior: auto;
+  }
+
+  /* Stop re-blurring compositor tiles behind navbar, dock, and drawers */
+  [class*="backdrop-blur"] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  /* Stop large multi-pass box shadows from flashing tiles during flicks */
+  .card,
+  [class*="shadow-"] {
+    box-shadow: 0 2px 8px rgba(15, 18, 24, 0.08) !important;
+  }
+
+  /* Avoid fixed background repaints on mobile */
+  body,
+  #root {
+    background-attachment: scroll !important;
+  }
+}
+@media (max-width: 767px) {
+  html,
+  body {
+    overflow-x: clip;
+    scroll-behavior: auto;
+  }
+
+  body,
+  #root,
+  .atlas-paper {
+    background-attachment: scroll !important;
+  }
+}

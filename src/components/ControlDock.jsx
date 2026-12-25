@@ -30,7 +30,7 @@ export default function ControlDock({
     <div className="fixed bottom-[max(0.85rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-1.5 max-w-[calc(100vw-1rem)]">
       {/* Row 1: Layer-by-Layer Peel Presets */}
       {isBody && presets.length > 0 && (
-        <div className="flex items-center gap-0.5 p-1 rounded-full bg-[#FFFDF8]/95 backdrop-blur-md border border-[#D8CFC0] shadow-[0_10px_28px_-14px_rgba(28,25,23,0.28)] overflow-x-auto max-w-[calc(100vw-1rem)]">
+       <div className="flex items-center gap-0.5 p-1 rounded-full bg-[#FFFDF8] md:bg-[#FFFDF8]/95 md:backdrop-blur-md border border-[#D8CFC0] shadow-[0_6px_18px_-10px_rgba(28,25,23,0.22)] md:shadow-[0_10px_28px_-14px_rgba(28,25,23,0.28)] overflow-x-auto max-w-[calc(100vw-1rem)]">
           {presets.map((preset) => {
             const isActive = activePresetId === preset.id
             return (
@@ -57,7 +57,7 @@ export default function ControlDock({
       )}
 
       {/* Row 2: Peel Slider + Sex Toggle + 3D Micro Views + Reset */}
-      <div className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 rounded-full bg-[#FFFDF8]/95 backdrop-blur-md border border-[#D8CFC0] shadow-[0_14px_40px_-14px_rgba(28,25,23,0.3)] overflow-x-auto max-w-[calc(100vw-1rem)]">
+     <div className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 rounded-full bg-[#FFFDF8] md:bg-[#FFFDF8]/95 md:backdrop-blur-md border border-[#D8CFC0] shadow-[0_6px_18px_-10px_rgba(28,25,23,0.24)] md:shadow-[0_14px_40px_-14px_rgba(28,25,23,0.3)] overflow-x-auto max-w-[calc(100vw-1rem)]">
         {isBody ? (
           <div className="flex items-center gap-2 w-28 sm:w-40 shrink-0">
             <Layers className="w-3.5 h-3.5 text-[#1E3A8A] shrink-0" />
@@ -150,7 +150,7 @@ export default function ControlDock({
           onClick={onReset}
           title="Reset View"
           aria-label="Reset View"
-          className="p-2 rounded-full text-[#5C544B] hover:text-[#1C1917] hover:bg-[#EFE9DD] transition-all cursor-pointer shrink-0"
+          className="p-2 rounded-full text-[#5C544B] hover:text-[#1C1917] hover:bg-[#EFE9DD] transition-colors cursor-pointer shrink-0"
         >
           <RotateCcw className="w-3.5 h-3.5" />
         </button>

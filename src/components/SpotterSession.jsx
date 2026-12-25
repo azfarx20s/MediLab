@@ -190,11 +190,11 @@ export default function SpotterSession({
       transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
       role="dialog"
       aria-label="OSPE Spotter Practice"
-      className="fixed top-20 left-4 sm:left-6 z-40 w-[calc(100vw-2rem)] sm:w-105 max-h-[calc(100vh-6.5rem)] flex flex-col rounded-3xl bg-[#FFFDF8]/96 backdrop-blur-md border border-[#D8CFC0] shadow-[0_28px_70px_-20px_rgba(28,25,23,0.3)] overflow-hidden"
+      className="fixed top-20 left-4 sm:left-6 z-40 w-[calc(100vw-2rem)] sm:w-105 max-h-[calc(100svh-6.5rem)] flex flex-col rounded-3xl bg-[#FFFDF8] md:bg-[#FFFDF8]/96 md:backdrop-blur-md border border-[#D8CFC0] shadow-[0_28px_70px_-20px_rgba(28,25,23,0.3)] overflow-hidden"
     >
       <div className="h-1 w-full bg-[#EFE9DD]">
         <div
-          className="h-full bg-[#1E3A8A] transition-all duration-300"
+        className="h-full bg-[#1E3A8A] transition-[width] duration-300"
           style={{ width: `${progressPct}%` }}
         />
       </div>
@@ -296,7 +296,7 @@ export default function SpotterSession({
                     key={option.id}
                     disabled={isAnswered}
                     onClick={() => handlePick(option)}
-                    className={`w-full text-left px-4 py-3 rounded-xl border text-xs font-medium transition-all duration-200 cursor-pointer disabled:cursor-default flex items-center justify-between gap-2 ${style}`}
+                   className={`w-full text-left px-4 py-3 rounded-xl border text-xs font-medium transition-colors duration-150 cursor-pointer disabled:cursor-default flex items-center justify-between gap-2 ${style}`}
                   >
                     <span>{option.name}</span>
                     {isAnswered && isCorrect && (

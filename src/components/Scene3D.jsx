@@ -602,16 +602,11 @@ export default function Scene3D({
   )
 
   return (
-    <div
-      ref={canvasBoxRef}
-      style={{
-        WebkitTapHighlightColor: 'transparent',
-        isolation: 'isolate',
-        transform: 'translateZ(0)',
-        contain: 'layout paint',
-      }}
-      className="relative w-full h-full rounded-[28px] bg-[#161B22] border border-[#2C3440] overflow-hidden shadow-[0_24px_60px_-24px_rgba(15,18,24,0.52)] select-none"
-    >
+   <div
+    ref={canvasBoxRef}
+    style={{ WebkitTapHighlightColor: 'transparent' }}
+    className="relative w-full h-full rounded-[28px] bg-[#161B22] border border-[#2C3440] overflow-hidden shadow-[0_24px_60px_-24px_rgba(15,18,24,0.52)] select-none"
+  >
       <input
         ref={fileInputRef}
         type="file"
@@ -1047,25 +1042,25 @@ export default function Scene3D({
       </div>
 
      <Canvas
-        shadows={false}
-        dpr={isMobileTouch ? 1 : [1, 1.5]}
-        resize={{ scroll: false, debounce: { scroll: 50, resize: 150 } }}
-        gl={{
-          antialias: !isMobileTouch,
-          powerPreference: isMobileTouch ? 'default' : 'high-performance',
-          preserveDrawingBuffer: true,
-          alpha: false,
-        }}
-        camera={{ position: [0.65, 0.35, 7.6], fov: 38 }}
-        style={{
-          touchAction: isMobileTouch ? 'none' : 'auto',
-          width: '100%',
-          height: '100%',
-          outline: 'none',
-          display: 'block',
-        }}
-        onPointerMissed={handleClearAndZoomOut}
-      >
+      shadows={false}
+      dpr={isMobileTouch ? 1 : [1, 1.5]}
+      resize={{ scroll: false, debounce: { scroll: 80, resize: 200 } }}
+      gl={{
+        antialias: !isMobileTouch,
+        powerPreference: isMobileTouch ? 'low-power' : 'high-performance',
+        preserveDrawingBuffer: false,
+        alpha: false,
+      }}
+      camera={{ position: [0.65, 0.35, 7.6], fov: 38 }}
+      style={{
+        touchAction: isMobileTouch ? 'none' : 'auto',
+        width: '100%',
+        height: '100%',
+        outline: 'none',
+        display: 'block',
+      }}
+      onPointerMissed={handleClearAndZoomOut}
+    >
         <color attach="background" args={['#161B22']} />
         <fog attach="fog" args={['#161B22', 16, 30]} />
 

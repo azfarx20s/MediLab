@@ -33,11 +33,10 @@ function LayerPlateCard({
       ref={(el) => registerRef(part.id, el)}
       data-index={index}
       initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: false, amount: 0.25 }}
+  
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       onClick={() => onFocusPlate(part, index)}
-      className={`group relative rounded-3xl p-6 sm:p-7 border transition-all duration-300 cursor-pointer ${
+     className={`group relative rounded-3xl p-6 sm:p-7 border transition-colors duration-150 cursor-pointer ${
         isActive
           ? 'bg-[#FFFDF8] border-[#1C1917]/40 shadow-[0_22px_50px_-24px_rgba(28,25,23,0.22)] -translate-y-0.5'
           : 'bg-[#FFFDF8]/65 border-[#DFD8CA] hover:bg-[#FFFDF8] hover:border-[#B6AC9A] hover:-translate-y-0.5'
@@ -296,11 +295,11 @@ export default function App() {
     <div className="atlas-paper min-h-screen w-full overflow-x-clip text-[#1C1917]">
       <motion.div
         style={{ scaleX }}
-        className="fixed top-0 left-0 right-0 h-0.5 bg-[#1E3A8A] origin-left z-50"
+        className="hidden md:block fixed top-0 left-0 right-0 h-0.5 bg-[#1E3A8A] origin-left z-50"
       />
 
       {/* Clean Unified Navbar (Zero redundant region pills) */}
-      <header className="sticky top-0 z-30 bg-[#F6F2EA]/88 backdrop-blur-md border-b border-[#E2DACD]/80">
+      <header className="sticky top-0 z-30 bg-[#F6F2EA] md:bg-[#F6F2EA]/88 md:backdrop-blur-md border-b border-[#E2DACD]/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <button
             type="button"
