@@ -81,8 +81,6 @@ function matchAtlasPart(label, category, data = []) {
 }
 
 function getSystemOpacity(systemId, peelAmount, xrayMuscles, focusedLayer, activeCount) {
-  // When user asks to inspect Vessels, Nerves, Organs, or Bone inside a focused region,
-  // automatically fade covering muscles so that requested layer stands out right there.
   if (focusedLayer && activeCount > 1) {
     if (focusedLayer === 'muscles') {
       return systemId === 'muscles' ? 1 : 0.35
@@ -111,6 +109,48 @@ function getSystemOpacity(systemId, peelAmount, xrayMuscles, focusedLayer, activ
   if (systemId === 'nerves') return fade(0.55, 0.78)
   if (systemId === 'organs') return fade(0.75, 0.94)
   return 1
+}
+
+// Keeps OrbitControls momentum smooth in demand mode, then drops GPU load to 0% at rest
+function DemandDampingBridge({ controlsRef, wakeRef, invalidateRef }) {
+  const { invalidate } = useThree()
+  const prevPos = useRef(new THREE.Vector3())
+  const prevTarget = useRef(new THREE.Vector3())
+  const initialized = useRef(false)
+
+  useEffect(() => {
+    invalidateRef.current = invalidate
+    return () => {
+      invalidateRef.current = () => {}
+    }
+  }, [invalidate, invalidateRef])
+
+  useFrame(() => {
+    const controls = controlsRef.current
+    if (!controls) return
+    const cam = controls.object
+    const target = controls.target
+
+    if (!initialized.current) {
+      prevPos.current.copy(cam.position)
+      prevTarget.current.copy(target)
+      initialized.current = true
+      return
+    }
+
+    const moved =
+      prevPos.current.distanceToSquared(cam.position) > 1e-6 ||
+      prevTarget.current.distanceToSquared(target) > 1e-6
+
+    prevPos.current.copy(cam.position)
+    prevTarget.current.copy(target)
+
+    if (moved || performance.now() < wakeRef.current) {
+      invalidate()
+    }
+  })
+
+  return null
 }
 
 function FloorShadow() {
@@ -148,10 +188,12 @@ function SystemLoadNotifier({ id, onChange }) {
 
 function LoadingWireframe() {
   const ref = useRef()
+  const { invalidate } = useThree()
   useFrame((_, delta) => {
     if (ref.current) {
       ref.current.rotation.y += delta * 1.1
       ref.current.rotation.x += delta * 0.45
+      invalidate()
     }
   })
   return (
@@ -172,7 +214,7 @@ function CameraRig({
   onZoomHandled,
   cancelSignal,
 }) {
-  const { size } = useThree()
+  const { size, invalidate } = useThree()
   const isTransitioning = useRef(false)
   const desiredPos = useRef(DEFAULT_CAM_POS.clone())
   const desiredTarget = useRef(DEFAULT_CAM_TARGET.clone())
@@ -184,7 +226,6 @@ function CameraRig({
     isTransitioning.current = false
   }, [cancelSignal])
 
-  // Smooth zoom onto clicked body region while preserving user's current viewing angle
   useEffect(() => {
     if (!focusGoal || !controlsRef.current || lastFocusTsRef.current === focusGoal.ts) return
     lastFocusTsRef.current = focusGoal.ts
@@ -201,7 +242,8 @@ function CameraRig({
     desiredTarget.current.copy(tVec)
     desiredPos.current.copy(tVec).addScaledVector(viewDir, focusGoal.distance)
     isTransitioning.current = true
-  }, [focusGoal, controlsRef])
+    invalidate()
+  }, [focusGoal, controlsRef, invalidate])
 
   useEffect(() => {
     const viewKey = `${microView}:${showHeartCutaway}`
@@ -233,7 +275,8 @@ function CameraRig({
       )
     }
     isTransitioning.current = true
-  }, [microView, showHeartCutaway, resetSignal, size.width, size.height])
+    invalidate()
+  }, [microView, showHeartCutaway, resetSignal, size.width, size.height, invalidate])
 
   useEffect(() => {
     if (!zoomRequest || !controlsRef.current) return
@@ -249,8 +292,9 @@ function CameraRig({
     desiredPos.current.copy(target).add(dir)
     desiredTarget.current.copy(target)
     isTransitioning.current = true
+    invalidate()
     onZoomHandled()
-  }, [zoomRequest, controlsRef, onZoomHandled])
+  }, [zoomRequest, controlsRef, onZoomHandled, invalidate])
 
   useFrame((_, delta) => {
     const controls = controlsRef.current
@@ -264,6 +308,9 @@ function CameraRig({
       controls.object.position.distanceTo(desiredPos.current) < 0.03
     ) {
       isTransitioning.current = false
+      invalidate()
+    } else {
+      invalidate()
     }
   })
 
@@ -287,8 +334,15 @@ export default function Scene3D({
   const canvasBoxRef = useRef(null)
   const fileInputRef = useRef(null)
   const activeBlobUrlRef = useRef(null)
+  const wakeRef = useRef(0)
+  const invalidateRef = useRef(() => {})
 
-  const [isMobileTouch, setIsMobileTouch] = useState(false)
+  // Detect touch device synchronously so mobile initializes a lightweight WebGL context from frame 1
+  const [isMobileTouch, setIsMobileTouch] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(hover: none) and (pointer: coarse)').matches
+      : false
+  )
   const [zoomRequest, setZoomRequest] = useState(null)
   const [focusGoal, setFocusGoal] = useState(null)
   const [resetSignal, setResetSignal] = useState(0)
@@ -326,10 +380,14 @@ export default function Scene3D({
   const [hiddenKeys, setHiddenKeys] = useState([])
   const [copiedNames, setCopiedNames] = useState(false)
 
+  const wakeCanvas = useCallback(() => {
+    wakeRef.current = performance.now() + 260
+    invalidateRef.current()
+  }, [])
+
   useEffect(() => {
     const mq = window.matchMedia('(hover: none) and (pointer: coarse)')
     const sync = () => setIsMobileTouch(mq.matches)
-    sync()
     mq.addEventListener?.('change', sync)
     return () => mq.removeEventListener?.('change', sync)
   }, [])
@@ -418,7 +476,6 @@ export default function Scene3D({
     })
   }
 
-  // Click on body part: focus camera + show study question card (NO flying blue piece, NO forced drawer)
   const handleSelectRealOrgan = useCallback((hit) => {
     setLocalSkinSlab(false)
     setOrganPanelOpen(false)
@@ -438,7 +495,6 @@ export default function Scene3D({
     }
   }, [])
 
-  // When the user chooses Skin Layers / Muscles / Vessels / Nerves / Organs / Bone in the prompt card
   const handleExploreOption = (opt) => {
     if (opt.id === 'skin') {
       setLocalSkinSlab(true)
@@ -507,6 +563,9 @@ export default function Scene3D({
   }
 
   const handleClearAndZoomOut = () => {
+    if (!selectedOrgan && !isolatedKey && isolatedCategory === 'all' && !focusedLayer && !focusGoal) {
+      return
+    }
     setSelectedOrgan(null)
     setSelectedKeys([])
     setSeparateSelected(false)
@@ -602,11 +661,11 @@ export default function Scene3D({
   )
 
   return (
-   <div
-    ref={canvasBoxRef}
-    style={{ WebkitTapHighlightColor: 'transparent' }}
-    className="relative w-full h-full rounded-[28px] bg-[#161B22] border border-[#2C3440] overflow-hidden shadow-[0_24px_60px_-24px_rgba(15,18,24,0.52)] select-none"
-  >
+    <div
+      ref={canvasBoxRef}
+      style={{ WebkitTapHighlightColor: 'transparent' }}
+      className="relative w-full h-full rounded-[28px] bg-[#161B22] border border-[#2C3440] overflow-hidden shadow-md lg:shadow-[0_24px_60px_-24px_rgba(15,18,24,0.52)] select-none"
+    >
       <input
         ref={fileInputRef}
         type="file"
@@ -688,9 +747,7 @@ export default function Scene3D({
         {showingRealGLB && organs.length > 0 && (
           <button
             type="button"
-            onClick={() => {
-              setOrganPanelOpen((prev) => !prev)
-            }}
+            onClick={() => setOrganPanelOpen((prev) => !prev)}
             title="Inspect loaded meshes"
             className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full font-mono text-[9.5px] uppercase tracking-wider border cursor-pointer focus:outline-none ${
               organPanelOpen
@@ -713,7 +770,7 @@ export default function Scene3D({
         </button>
       </div>
 
-      {/* Left Vertical System Rail (completely clear of body AND bottom ControlDock) */}
+      {/* Left Vertical System Rail */}
       {showingRealGLB && !spotterMode && (
         <div className="absolute left-3.5 top-20 z-10 flex flex-col items-start gap-1.5">
           {SYSTEM_CONFIG.map((sys) => {
@@ -728,7 +785,7 @@ export default function Scene3D({
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-mono text-[9px] uppercase tracking-wider border cursor-pointer transition-colors focus:outline-none ${
                   isOn
                     ? 'bg-[#1E3A8A] border-[#3B82F6] text-white'
-                    : 'bg-[#1F2630]/90 border-[#364050] text-[#9BA8BA] hover:text-white hover:border-[#64748B]'
+                    : 'bg-[#1F2630] border-[#364050] text-[#9BA8BA] hover:text-white hover:border-[#64748B]'
                 }`}
               >
                 {isLoading && <Loader2 className="w-2.5 h-2.5 animate-spin" />}
@@ -747,7 +804,7 @@ export default function Scene3D({
               className={`px-2.5 py-1 rounded-full font-mono text-[9px] uppercase tracking-wider border cursor-pointer focus:outline-none ${
                 xrayMuscles && !focusedLayer
                   ? 'bg-[#7F1D1D] border-[#DC2626] text-[#FEE2E2]'
-                  : 'bg-[#1F2630]/90 border-[#364050] text-[#9BA8BA] hover:text-white'
+                  : 'bg-[#1F2630] border-[#364050] text-[#9BA8BA] hover:text-white'
               }`}
             >
               X-Ray {xrayMuscles && !focusedLayer ? 'On' : 'Off'}
@@ -761,7 +818,7 @@ export default function Scene3D({
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-mono text-[9px] uppercase tracking-wider border cursor-pointer focus:outline-none ${
               showExplodeSlider || explodeAmount > 0
                 ? 'bg-[#2C3747] border-[#60A5FA] text-white'
-                : 'bg-[#1F2630]/90 border-[#364050] text-[#9BA8BA] hover:text-white'
+                : 'bg-[#1F2630] border-[#364050] text-[#9BA8BA] hover:text-white'
             }`}
           >
             <SlidersHorizontal className="w-2.5 h-2.5" />
@@ -769,7 +826,7 @@ export default function Scene3D({
           </button>
 
           {showExplodeSlider && (
-            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#1F2630]/95 border border-[#364050]">
+            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#1F2630] border border-[#364050]">
               <input
                 type="range"
                 min="0"
@@ -785,9 +842,9 @@ export default function Scene3D({
         </div>
       )}
 
-      {/* Contextual Focus & Study Prompt Card (appears right next to the zoomed body) */}
+      {/* Contextual Focus & Study Prompt Card */}
       {showingRealGLB && selectedOrgan && !organPanelOpen && !spotterMode && (
-        <div className="absolute top-16 right-4 z-20 w-56 sm:w-60 rounded-2xl bg-[#1C232D]/95 border border-[#384456] p-3.5 text-[#F5F2EB] shadow-2xl">
+        <div className="absolute top-16 right-4 z-20 w-56 sm:w-60 rounded-2xl bg-[#1C232D] border border-[#384456] p-3.5 text-[#F5F2EB] shadow-lg sm:shadow-2xl">
           <div className="flex items-start justify-between gap-2 mb-2">
             <div className="min-w-0">
               <span className="block font-mono text-[9px] uppercase tracking-[0.16em] text-[#93C5FD]">
@@ -874,7 +931,7 @@ export default function Scene3D({
 
       {/* Lightweight Meshes Drawer */}
       {showingRealGLB && organPanelOpen && (
-        <div className="absolute top-14 right-4 z-30 w-64 max-h-[68%] flex flex-col rounded-2xl bg-[#FFFDF8] border border-[#D8CFC0] shadow-2xl overflow-hidden text-[#1C1917]">
+        <div className="absolute top-14 right-4 z-30 w-64 max-h-[68%] flex flex-col rounded-2xl bg-[#FFFDF8] border border-[#D8CFC0] shadow-lg sm:shadow-2xl overflow-hidden text-[#1C1917]">
           <div className="flex items-center justify-between px-3 py-2 border-b border-[#E7E0D3]">
             <span className="font-mono text-[9.5px] uppercase tracking-widest text-[#1E3A8A]">
               Meshes ({filteredOrgans.length})
@@ -1004,7 +1061,7 @@ export default function Scene3D({
 
       {/* Error Banner */}
       {modelError && (
-        <div className="absolute top-16 left-4 right-4 sm:right-auto sm:max-w-xs z-20 flex items-start gap-2 px-3 py-2 rounded-2xl bg-[#FFFDF8] border border-rose-300 text-xs text-rose-900 shadow-lg">
+        <div className="absolute top-16 left-4 right-4 sm:right-auto sm:max-w-xs z-20 flex items-start gap-2 px-3 py-2 rounded-2xl bg-[#FFFDF8] border border-rose-300 text-xs text-rose-900 shadow-md">
           <AlertCircle className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" />
           <p className="flex-1 leading-snug">{modelError}</p>
           <button type="button" onClick={() => setModelError(null)} className="cursor-pointer focus:outline-none">
@@ -1013,13 +1070,13 @@ export default function Scene3D({
         </div>
       )}
 
-      {/* Zoom + Reset Controls (clear right corner) */}
+      {/* Zoom + Reset Controls */}
       <div className="absolute bottom-4 right-4 z-10 flex items-center gap-1">
         <button
           type="button"
           onClick={handleResetView}
           aria-label="Reset camera"
-          className="w-8 h-8 rounded-full bg-[#222933]/90 hover:bg-[#FFFDF8] text-[#F5F2EB] hover:text-[#1C1917] border border-[#3A4452] flex items-center justify-center cursor-pointer focus:outline-none"
+          className="w-8 h-8 rounded-full bg-[#222933] hover:bg-[#FFFDF8] text-[#F5F2EB] hover:text-[#1C1917] border border-[#3A4452] flex items-center justify-center cursor-pointer focus:outline-none"
         >
           <RotateCcw className="w-3.5 h-3.5" />
         </button>
@@ -1027,7 +1084,7 @@ export default function Scene3D({
           type="button"
           onClick={() => setZoomRequest({ dir: 'in', ts: Date.now() })}
           aria-label="Zoom in"
-          className="w-8 h-8 rounded-full bg-[#222933]/90 hover:bg-[#FFFDF8] text-[#F5F2EB] hover:text-[#1C1917] border border-[#3A4452] flex items-center justify-center cursor-pointer focus:outline-none"
+          className="w-8 h-8 rounded-full bg-[#222933] hover:bg-[#FFFDF8] text-[#F5F2EB] hover:text-[#1C1917] border border-[#3A4452] flex items-center justify-center cursor-pointer focus:outline-none"
         >
           <Plus className="w-3.5 h-3.5" />
         </button>
@@ -1035,32 +1092,36 @@ export default function Scene3D({
           type="button"
           onClick={() => setZoomRequest({ dir: 'out', ts: Date.now() })}
           aria-label="Zoom out"
-          className="w-8 h-8 rounded-full bg-[#222933]/90 hover:bg-[#FFFDF8] text-[#F5F2EB] hover:text-[#1C1917] border border-[#3A4452] flex items-center justify-center cursor-pointer focus:outline-none"
+          className="w-8 h-8 rounded-full bg-[#222933] hover:bg-[#FFFDF8] text-[#F5F2EB] hover:text-[#1C1917] border border-[#3A4452] flex items-center justify-center cursor-pointer focus:outline-none"
         >
           <Minus className="w-3.5 h-3.5" />
         </button>
       </div>
 
-     <Canvas
-      shadows={false}
-      dpr={isMobileTouch ? 1 : [1, 1.5]}
-      resize={{ scroll: false, debounce: { scroll: 80, resize: 200 } }}
-      gl={{
-        antialias: !isMobileTouch,
-        powerPreference: isMobileTouch ? 'low-power' : 'high-performance',
-        preserveDrawingBuffer: false,
-        alpha: false,
-      }}
-      camera={{ position: [0.65, 0.35, 7.6], fov: 38 }}
-      style={{
-        touchAction: isMobileTouch ? 'none' : 'auto',
-        width: '100%',
-        height: '100%',
-        outline: 'none',
-        display: 'block',
-      }}
-      onPointerMissed={handleClearAndZoomOut}
-    >
+      <Canvas
+        frameloop={showingRealGLB ? 'demand' : 'always'}
+        shadows={false}
+        dpr={isMobileTouch ? 1 : [1, 1.5]}
+        resize={{ scroll: false, debounce: { scroll: 100, resize: 250 } }}
+        gl={{
+          antialias: !isMobileTouch,
+          powerPreference: 'default',
+          preserveDrawingBuffer: false,
+          alpha: false,
+          stencil: false,
+          depth: true,
+        }}
+        camera={{ position: [0.65, 0.35, 7.6], fov: 38 }}
+        style={{
+          touchAction: isMobileTouch ? 'none' : 'auto',
+          width: '100%',
+          height: '100%',
+          outline: 'none',
+          display: 'block',
+          borderRadius: '26px',
+        }}
+        onPointerMissed={handleClearAndZoomOut}
+      >
         <color attach="background" args={['#161B22']} />
         <fog attach="fog" args={['#161B22', 16, 30]} />
 
@@ -1100,55 +1161,69 @@ export default function Scene3D({
               </Suspense>
             </ModelErrorBoundary>
           ) : (
-            SYSTEM_CONFIG.filter((sys) => enabledSystems[sys.id]).map((sys) => (
-              <ModelErrorBoundary
-                key={sys.id}
-                resetKey={sys.url}
-                onError={(err) => {
-                  console.error(`Failed loading ${sys.url}:`, err)
-                  setModelError(`Could not load ${sys.url}. Verify it exists in public/models/.`)
-                  setEnabledSystems((prev) => ({ ...prev, [sys.id]: false }))
-                }}
-                fallback={null}
-              >
-                <Suspense
-                  fallback={
-                    <>
-                      <SystemLoadNotifier id={sys.id} onChange={handleSystemLoading} />
-                      {sys.id === 'skeleton' && <LoadingWireframe />}
-                    </>
-                  }
+            SYSTEM_CONFIG.filter((sys) => enabledSystems[sys.id]).map((sys) => {
+              const rawOpacity = getSystemOpacity(
+                sys.id,
+                peelAmount,
+                xrayMuscles,
+                focusedLayer,
+                activeSystemIds.length
+              )
+              // Quantize opacity so mobile scrolling never spams WebGL redraws per pixel
+              const quantizedOpacity = isMobileTouch
+                ? Math.round(rawOpacity * 20) / 20
+                : Math.round(rawOpacity * 100) / 100
+
+              return (
+                <ModelErrorBoundary
+                  key={sys.id}
+                  resetKey={sys.url}
+                  onError={(err) => {
+                    console.error(`Failed loading ${sys.url}:`, err)
+                    setModelError(`Could not load ${sys.url}. Verify it exists in public/models/.`)
+                    setEnabledSystems((prev) => ({ ...prev, [sys.id]: false }))
+                  }}
+                  fallback={null}
                 >
-                  <RealGLBBody
-                    url={sys.url}
-                    systemId={sys.id}
-                    sharedTransform={sys.id === 'skeleton' ? null : anchorTransform}
-                    onTransformReady={sys.id === 'skeleton' ? handleTransformReady : null}
-                    peelOpacity={getSystemOpacity(
-                      sys.id,
-                      peelAmount,
-                      xrayMuscles,
-                      focusedLayer,
-                      activeSystemIds.length
-                    )}
-                    explodeAmount={explodeAmount}
-                    selectedKeys={selectedKeys}
-                    separateSelected={separateSelected}
-                    isolatedKey={isolatedKey}
-                    isolatedCategory={isolatedCategory}
-                    hiddenKeys={hiddenKeys}
-                    onSelectOrgan={handleSelectRealOrgan}
-                    onOrgansDiscovered={handleOrgansDiscovered}
-                  />
-                </Suspense>
-              </ModelErrorBoundary>
-            ))
+                  <Suspense
+                    fallback={
+                      <>
+                        <SystemLoadNotifier id={sys.id} onChange={handleSystemLoading} />
+                        {sys.id === 'skeleton' && <LoadingWireframe />}
+                      </>
+                    }
+                  >
+                    <RealGLBBody
+                      url={sys.url}
+                      systemId={sys.id}
+                      sharedTransform={sys.id === 'skeleton' ? null : anchorTransform}
+                      onTransformReady={sys.id === 'skeleton' ? handleTransformReady : null}
+                      peelOpacity={quantizedOpacity}
+                      explodeAmount={explodeAmount}
+                      selectedKeys={selectedKeys}
+                      separateSelected={separateSelected}
+                      isolatedKey={isolatedKey}
+                      isolatedCategory={isolatedCategory}
+                      hiddenKeys={hiddenKeys}
+                      onSelectOrgan={handleSelectRealOrgan}
+                      onOrgansDiscovered={handleOrgansDiscovered}
+                    />
+                  </Suspense>
+                </ModelErrorBoundary>
+              )
+            })
           )
         ) : (
           fallbackProcedural
         )}
 
         <FloorShadow />
+
+        <DemandDampingBridge
+          controlsRef={controlsRef}
+          wakeRef={wakeRef}
+          invalidateRef={invalidateRef}
+        />
 
         <OrbitControls
           ref={controlsRef}
@@ -1168,7 +1243,12 @@ export default function Scene3D({
             TWO: THREE.TOUCH.DOLLY_ROTATE,
           }}
           target={[0, 0.14, 0]}
-          onStart={() => setCancelCamSignal((prev) => prev + 1)}
+          onStart={() => {
+            setCancelCamSignal((prev) => prev + 1)
+            wakeCanvas()
+          }}
+          onChange={wakeCanvas}
+          onEnd={wakeCanvas}
         />
 
         <CameraRig

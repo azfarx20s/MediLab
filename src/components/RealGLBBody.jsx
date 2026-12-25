@@ -1,5 +1,5 @@
 import React, { useMemo, useEffect, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 
@@ -53,7 +53,6 @@ function getPalette() {
   const highlighted = {}
 
   Object.entries(solid).forEach(([slot, baseMat]) => {
-    // Keep real anatomical hue and gently brighten with a subtle warm rim glow
     const hl = baseMat.clone()
     hl.color.offsetHSL(0, 0.04, 0.09)
     hl.emissive.copy(baseMat.color)
@@ -221,6 +220,7 @@ export default function RealGLBBody({
   onOrgansDiscovered,
 }) {
   const gltf = useGLTF(url)
+  const { invalidate } = useThree()
   const animRef = useRef({ factorMap: new Map(), active: false })
   const selectedSetRef = useRef(new Set())
   const explodeRef = useRef(explodeAmount)
@@ -231,7 +231,8 @@ export default function RealGLBBody({
     explodeRef.current = explodeAmount
     separateRef.current = separateSelected
     animRef.current.active = true
-  }, [selectedKeys, explodeAmount, separateSelected])
+    invalidate()
+  }, [selectedKeys, explodeAmount, separateSelected, invalidate])
 
   const {
     clonedScene,
@@ -305,7 +306,6 @@ export default function RealGLBBody({
       ownBox.getCenter(ownCenter)
     }
     const ownMaxDim = Math.max(ownSize.x, ownSize.y, ownSize.z) || 1
-    // Sized so the feet sit cleanly above the floating bottom dock
     const ownScale = 3.65 / ownMaxDim
     const ownOffset = [-ownCenter.x, -ownCenter.y, -ownCenter.z]
 
@@ -420,20 +420,28 @@ export default function RealGLBBody({
     if (onOrgansDiscovered) {
       onOrgansDiscovered(systemId, uniqueOrgans)
     }
-  }, [systemId, uniqueOrgans, onOrgansDiscovered])
+    invalidate()
+  }, [systemId, uniqueOrgans, onOrgansDiscovered, invalidate])
 
+  // Update shared material opacity only when value actually changes
   useEffect(() => {
     const isTransparent = peelOpacity < 0.99
+    let changed = false
     systemBaseMaterials.forEach((mat) => {
       if (!mat) return
       const flip = mat.transparent !== isTransparent
-      mat.opacity = peelOpacity
-      mat.transparent = isTransparent
-      mat.depthWrite = !isTransparent
-      if (flip) mat.needsUpdate = true
+      if (mat.opacity !== peelOpacity || flip) {
+        mat.opacity = peelOpacity
+        mat.transparent = isTransparent
+        mat.depthWrite = !isTransparent
+        if (flip) mat.needsUpdate = true
+        changed = true
+      }
     })
-  }, [systemBaseMaterials, peelOpacity])
+    if (changed) invalidate()
+  }, [systemBaseMaterials, peelOpacity, invalidate])
 
+  // Only re-loop all meshes when visibility threshold flips, not on every peel tick
   const hideByPeel = peelOpacity <= 0.025
 
   useEffect(() => {
@@ -459,8 +467,10 @@ export default function RealGLBBody({
         rec.mesh.material = rec.baseMat
       }
     }
-  }, [meshRecords, hideByPeel, selectedKeys, isolatedKey, isolatedCategory, hiddenKeys])
+    invalidate()
+  }, [meshRecords, hideByPeel, selectedKeys, isolatedKey, isolatedCategory, hiddenKeys, invalidate])
 
+  // Zero GPU/CPU work once explode or pull animation settles
   useFrame((_, delta) => {
     if (!animRef.current.active) return
     const step = Math.min(delta * 9, 1)
@@ -491,8 +501,11 @@ export default function RealGLBBody({
       rec.mesh.position.copy(rec.origPos).addScaledVector(rec.localDelta, next)
     }
 
-    if (!stillMoving) {
+    if (stillMoving) {
+      invalidate()
+    } else {
       animRef.current.active = false
+      invalidate()
     }
   })
 
@@ -519,7 +532,6 @@ export default function RealGLBBody({
         box.getCenter(boxCenter)
         box.getSize(boxSize)
         const maxDim = Math.max(boxSize.x, boxSize.y, boxSize.z)
-        // Use exact click point for long/full-body meshes; mesh center for compact parts
         if (maxDim < 1.15) {
           center = [boxCenter.x, boxCenter.y, boxCenter.z]
         }
