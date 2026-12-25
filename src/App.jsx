@@ -18,6 +18,67 @@ function loadSavedBestScore() {
   }
 }
 
+// Matches Tailwind's lg: breakpoint (1024px) where 3D body becomes sticky beside cards.
+// Keeps scroll listeners, blur, and scroll-to-peel completely off phones & portrait tablets.
+function useIsDesktop() {
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(min-width: 1024px)').matches
+      : true
+  )
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const onChange = (e) => setIsDesktop(e.matches)
+    setIsDesktop(mq.matches)
+    if (mq.addEventListener) {
+      mq.addEventListener('change', onChange)
+      return () => mq.removeEventListener('change', onChange)
+    }
+    mq.addListener(onChange)
+    return () => mq.removeListener(onChange)
+  }, [])
+
+  return isDesktop
+}
+
+function DesktopScrollBar() {
+  const { scrollYProgress } = useScroll()
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001,
+  })
+
+  return (
+    <motion.div
+      style={{ scaleX }}
+      className="fixed top-0 left-0 right-0 h-0.5 bg-[#1E3A8A] origin-left z-50"
+    />
+  )
+}
+
+function HeroParallaxContent({ targetRef, children }) {
+  const { scrollYProgress } = useScroll({
+    target: targetRef,
+    offset: ['start start', 'end start'],
+  })
+  const heroY = useTransform(scrollYProgress, [0, 1], [0, 50])
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.25])
+
+  return (
+    <motion.div
+      style={{ y: heroY, opacity: heroOpacity }}
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      className="max-w-3xl"
+    >
+      {children}
+    </motion.div>
+  )
+}
+
 function LayerPlateCard({
   part,
   index,
@@ -29,17 +90,15 @@ function LayerPlateCard({
   registerRef,
 }) {
   return (
-    <motion.article
+    <article
       ref={(el) => registerRef(part.id, el)}
       data-index={index}
-      initial={{ opacity: 0, y: 24 }}
-  
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      data-plate-id={part.id}
       onClick={() => onFocusPlate(part, index)}
-     className={`group relative rounded-3xl p-6 sm:p-7 border transition-colors duration-150 cursor-pointer ${
+      className={`group relative rounded-3xl p-6 sm:p-7 border transition-colors duration-150 cursor-pointer ${
         isActive
-          ? 'bg-[#FFFDF8] border-[#1C1917]/40 shadow-[0_22px_50px_-24px_rgba(28,25,23,0.22)] -translate-y-0.5'
-          : 'bg-[#FFFDF8]/65 border-[#DFD8CA] hover:bg-[#FFFDF8] hover:border-[#B6AC9A] hover:-translate-y-0.5'
+          ? 'bg-[#FFFDF8] border-[#1C1917]/40 shadow-sm lg:shadow-[0_22px_50px_-24px_rgba(28,25,23,0.22)] lg:-translate-y-0.5'
+          : 'bg-[#FAF6EE] lg:bg-[#FFFDF8]/65 border-[#DFD8CA] lg:hover:bg-[#FFFDF8] lg:hover:border-[#B6AC9A] lg:hover:-translate-y-0.5'
       }`}
     >
       <div className="flex items-center justify-between mb-3.5">
@@ -57,7 +116,7 @@ function LayerPlateCard({
         </span>
       </div>
 
-      <h3 className="font-serif text-2xl sm:text-[30px] font-medium text-[#1C1917] leading-tight tracking-tight mb-2.5 group-hover:text-[#1E3A8A] transition-colors">
+      <h3 className="font-serif text-2xl sm:text-[30px] font-medium text-[#1C1917] leading-tight tracking-tight mb-2.5 lg:group-hover:text-[#1E3A8A] transition-colors">
         {spotterMode ? `Structure ${String(part.peelOrder).padStart(2, '0')} — Identify` : part.name}
       </h3>
 
@@ -106,13 +165,15 @@ function LayerPlateCard({
           </button>
         )}
 
-        <ArrowUpRight className="w-4 h-4 ml-auto text-[#8D8274] group-hover:text-[#1C1917]" />
+        <ArrowUpRight className="w-4 h-4 ml-auto text-[#8D8274] lg:group-hover:text-[#1C1917]" />
       </div>
-    </motion.article>
+    </article>
   )
 }
 
 export default function App() {
+  const isDesktop = useIsDesktop()
+
   const [sex, setSex] = useState('male')
   const [peelAmount, setPeelAmount] = useState(0)
   const [microView, setMicroView] = useState('body')
@@ -129,20 +190,6 @@ export default function App() {
   const heroRef = useRef(null)
   const dissectionRef = useRef(null)
   const lastScrolledIdRef = useRef(null)
-
-  const { scrollYProgress } = useScroll()
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 30,
-    restDelta: 0.001,
-  })
-
-  const { scrollYProgress: heroProgress } = useScroll({
-    target: heroRef,
-    offset: ['start start', 'end start'],
-  })
-  const heroY = useTransform(heroProgress, [0, 1], [0, 50])
-  const heroOpacity = useTransform(heroProgress, [0, 0.85], [1, 0.25])
 
   const syllabusModules = useMemo(() => {
     const unique = Array.from(new Set(FULL_ATLAS_DATA.map((item) => item.syllabusTag)))
@@ -172,9 +219,12 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleGlobalKey)
   }, [searchOpen, spotterQuizOpen])
 
-  // Sync Peel gently as the user scrolls cards (only when no study drawer / micro view is locking focus)
+  // Sync Peel while scrolling ONLY on desktop (where 3D body sits sticky beside cards).
+  // On mobile/tablet this prevents continuous React & WebGL re-renders while swiping.
   useEffect(() => {
-    if (spotterQuizOpen || selectedPart || microView !== 'body' || showHeartCutaway) return undefined
+    if (!isDesktop || spotterQuizOpen || selectedPart || microView !== 'body' || showHeartCutaway) {
+      return undefined
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -197,14 +247,11 @@ export default function App() {
 
     visiblePlates.forEach((part) => {
       const el = cardRefs.current[part.id]
-      if (el) {
-        el.setAttribute('data-plate-id', part.id)
-        observer.observe(el)
-      }
+      if (el) observer.observe(el)
     })
 
     return () => observer.disconnect()
-  }, [visiblePlates, spotterQuizOpen, selectedPart, microView, showHeartCutaway])
+  }, [isDesktop, visiblePlates, spotterQuizOpen, selectedPart, microView, showHeartCutaway])
 
   const scrollToPlate = (part) => {
     setMicroView('body')
@@ -291,15 +338,52 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  return (
-    <div className="atlas-paper min-h-screen w-full overflow-x-clip text-[#1C1917]">
-      <motion.div
-        style={{ scaleX }}
-        className="hidden md:block fixed top-0 left-0 right-0 h-0.5 bg-[#1E3A8A] origin-left z-50"
-      />
+  const heroContent = (
+    <>
+      <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#1E3A8A] mb-4">
+        Complete Layered Dissection · Skin to Skeleton
+      </p>
+      <h1 className="font-serif text-5xl sm:text-7xl font-normal tracking-tight leading-[1.02] text-[#1C1917]">
+        One body, <span className="italic text-[#1E3A8A]">peeled layer</span> by layer.
+      </h1>
+      <p className="mt-5 text-base sm:text-lg leading-relaxed text-[#574F45] max-w-xl">
+        Peel smoothly from outer skin and fascia through muscles, pulsing blood vessels and red blood cells, golden nerves, beating organs, and ivory bone — in male or female form.
+      </p>
 
-      {/* Clean Unified Navbar (Zero redundant region pills) */}
-      <header className="sticky top-0 z-30 bg-[#F6F2EA] md:bg-[#F6F2EA]/88 md:backdrop-blur-md border-b border-[#E2DACD]/80">
+      <div className="mt-7 flex flex-wrap items-center gap-3">
+        <a
+          href="#dissection"
+          className="group inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1C1917] text-[#FFFDF8] hover:bg-[#1E3A8A] text-sm font-medium transition-colors"
+        >
+          <span>Start Peeling</span>
+          <ArrowDown className="w-4 h-4 transition-transform group-hover:translate-y-0.5" />
+        </a>
+        <button
+          type="button"
+          onClick={() => handleOpenMicro('skin')}
+          className="inline-flex items-center gap-2 px-4 py-3 rounded-full border border-[#CFC6B6] bg-[#FFFDF8] hover:border-[#1E3A8A] text-sm font-medium text-[#1C1917] cursor-pointer transition-colors"
+        >
+          <Microscope className="w-4 h-4 text-[#1E3A8A]" />
+          <span>Skin Cross-Section</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => handleOpenMicro('blood')}
+          className="inline-flex items-center gap-2 px-4 py-3 rounded-full border border-[#CFC6B6] bg-[#FFFDF8] hover:border-rose-700 text-sm font-medium text-[#1C1917] cursor-pointer transition-colors"
+        >
+          <Activity className="w-4 h-4 text-rose-700" />
+          <span>Blood Cells</span>
+        </button>
+      </div>
+    </>
+  )
+
+  return (
+    <div className="atlas-paper min-h-svh w-full overflow-x-clip text-[#1C1917]">
+      {isDesktop && <DesktopScrollBar />}
+
+      {/* Solid on mobile/tablet to prevent Safari & Chrome backdrop-blur flashing */}
+      <header className="sticky top-0 z-30 bg-[#F6F2EA] lg:bg-[#F6F2EA]/88 lg:backdrop-blur-md border-b border-[#E2DACD]/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <button
             type="button"
@@ -372,49 +456,11 @@ export default function App() {
         ref={heroRef}
         className="max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-10 sm:pt-18 sm:pb-12"
       >
-        <motion.div
-          style={{ y: heroY, opacity: heroOpacity }}
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="max-w-3xl"
-        >
-          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#1E3A8A] mb-4">
-            Complete Layered Dissection · Skin to Skeleton
-          </p>
-          <h1 className="font-serif text-5xl sm:text-7xl font-normal tracking-tight leading-[1.02] text-[#1C1917]">
-            One body, <span className="italic text-[#1E3A8A]">peeled layer</span> by layer.
-          </h1>
-          <p className="mt-5 text-base sm:text-lg leading-relaxed text-[#574F45] max-w-xl">
-            Peel smoothly from outer skin and fascia through muscles, pulsing blood vessels and red blood cells, golden nerves, beating organs, and ivory bone — in male or female form.
-          </p>
-
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <a
-              href="#dissection"
-              className="group inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1C1917] text-[#FFFDF8] hover:bg-[#1E3A8A] text-sm font-medium transition-colors"
-            >
-              <span>Start Peeling</span>
-              <ArrowDown className="w-4 h-4 transition-transform group-hover:translate-y-0.5" />
-            </a>
-            <button
-              type="button"
-              onClick={() => handleOpenMicro('skin')}
-              className="inline-flex items-center gap-2 px-4 py-3 rounded-full border border-[#CFC6B6] bg-[#FFFDF8] hover:border-[#1E3A8A] text-sm font-medium text-[#1C1917] cursor-pointer transition-colors"
-            >
-              <Microscope className="w-4 h-4 text-[#1E3A8A]" />
-              <span>Skin Cross-Section</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleOpenMicro('blood')}
-              className="inline-flex items-center gap-2 px-4 py-3 rounded-full border border-[#CFC6B6] bg-[#FFFDF8] hover:border-rose-700 text-sm font-medium text-[#1C1917] cursor-pointer transition-colors"
-            >
-              <Activity className="w-4 h-4 text-rose-700" />
-              <span>Blood Cells</span>
-            </button>
-          </div>
-        </motion.div>
+        {isDesktop ? (
+          <HeroParallaxContent targetRef={heroRef}>{heroContent}</HeroParallaxContent>
+        ) : (
+          <div className="max-w-3xl">{heroContent}</div>
+        )}
 
         <div className="mt-12 pt-5 border-t border-[#E0D8CA] flex flex-wrap items-center gap-2">
           <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#7A7063] mr-2">
@@ -500,7 +546,7 @@ export default function App() {
       </section>
 
       {/* Complete Plate Index */}
-      <section id="index" className="border-t border-[#E0D8CA] bg-[#EFE9DD]/55 py-18 pb-40">
+      <section id="index" className="border-t border-[#E0D8CA] bg-[#EFE9DD] lg:bg-[#EFE9DD]/55 py-18 pb-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="mb-8">
             <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7A7063] mb-2">
@@ -515,7 +561,7 @@ export default function App() {
                 type="button"
                 key={part.id}
                 onClick={() => scrollToPlate(part)}
-                className="group w-full py-4.5 flex items-center gap-4 text-left hover:bg-[#FFFDF8]/75 px-3 -mx-3 rounded-xl transition-colors cursor-pointer"
+                className="group w-full py-4.5 flex items-center gap-4 text-left lg:hover:bg-[#FFFDF8]/75 px-3 -mx-3 rounded-xl transition-colors cursor-pointer"
               >
                 <span className="font-mono text-xs text-[#7A7063] w-8 shrink-0">
                   {String(part.peelOrder).padStart(2, '0')}
@@ -530,7 +576,7 @@ export default function App() {
                 <span className="font-mono text-[10px] uppercase tracking-wider text-[#7A7063] hidden md:inline">
                   {part.overview.depth}
                 </span>
-                <ArrowUpRight className="w-4 h-4 text-[#8D8274] group-hover:text-[#1E3A8A] shrink-0" />
+                <ArrowUpRight className="w-4 h-4 text-[#8D8274] lg:group-hover:text-[#1E3A8A] shrink-0" />
               </button>
             ))}
           </div>
@@ -590,7 +636,7 @@ export default function App() {
         onSelectResult={handleSelectSearchResult}
       />
 
-      {/* Left-Side Study Options Panel (NEVER overlaps the right 3D skeleton!) */}
+      {/* Left-Side Study Options Panel */}
       <StudyOptionsPanel
         part={spotterQuizOpen ? null : selectedPart}
         sex={sex}
