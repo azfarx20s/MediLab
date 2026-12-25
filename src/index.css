@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #f6f2ea;
+    color: #1c1917;
+    font-family: var(--font-sans);
+  }
+
+  body,
+  #root {
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #f6f2ea;
+    color: #1c1917;
+  }
+
+  ::selection {
+    background-color: #1e3a8a;
+    color: #fffdf8;
+  }
+
+  svg {
+    display: inline-block;
+    flex-shrink: 0;
+  }
+}
+
+/* Subtle warm drafting-paper dot grid */
+.atlas-paper {
+  background-color: #f6f2ea;
+  background-image: radial-gradient(rgba(120, 108, 92, 0.16) 0.9px, transparent 0.9px);
+  background-size: 24px 24px;
+}
+
+/* Refined tactile peel slider */
+input[type="range"].atlas-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  border-radius: 9999px;
+  background: #d5ccbe;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].atlas-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  background: #1c1917;
+  border: 2px solid #fffdf8;
+  box-shadow: 0 2px 6px rgba(28, 25, 23, 0.25);
+  transition: transform 0.18s ease, background-color 0.18s ease;
+  cursor: pointer;
+}
+
+input[type="range"].atlas-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+  background: #1e3a8a;
+}
+
+input[type="range"].atlas-slider::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  background: #1c1917;
+  border: 2px solid #fffdf8;
+  box-shadow: 0 2px 6px rgba(28, 25, 23, 0.25);
+  transition: transform 0.18s ease, background-color 0.18s ease;
+  cursor: pointer;
+}
+
+/* Soft horizontal underline hover sweep */
+.editorial-link {
+  position: relative;
+}
+
+.editorial-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editorial-link:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}

@@ -1,0 +1,299 @@
+[
+  {
+    "id": "epidermis",
+    "name": "Epidermis",
+    "meshNames": ["epidermis", "skin_outer", "stratum_corneum", "outer_skin", "skin_top"],
+    "system": "Integumentary",
+    "syllabusTag": "Module 1 · Histology & Skin",
+    "color": "#e8b498",
+    "position": [0, 2.05, 0],
+    "size": [4.2, 0.32, 3.2],
+    "peelOrder": 1,
+    "spotterHint": "Outermost avascular sheet nourished purely by diffusion from the layer directly beneath it.",
+    "overview": {
+      "summary": "The outermost, avascular stratified squamous keratinized epithelial layer forming the body's primary protective barrier.",
+      "depth": "Superficial (0.05 – 1.5 mm)",
+      "keyFact": "Contains no blood vessels; receives nutrients via diffusion from the underlying dermis."
+    },
+    "layers": [
+      "Stratum Corneum (dead keratinized cells)",
+      "Stratum Lucidum (thick skin only — palms & soles)",
+      "Stratum Granulosum (lamellar granules / lipid barrier)",
+      "Stratum Spinosum (desmosomes & Langerhans cells)",
+      "Stratum Basale (mitotically active stem cells & melanocytes)"
+    ],
+    "clinical": [
+      "First-degree burns involve only the epidermis (erythema, painful, heals without scarring).",
+      "Basal cell carcinoma arises from stratum basale — most common skin cancer, rarely metastasizes.",
+      "Melanocytes sit in the stratum basale; UV damage can trigger melanoma."
+    ],
+    "viva": [
+      {
+        "q": "Which non-keratinocyte cells reside in the epidermis and where are they located?",
+        "a": "Melanocytes and Merkel cells (tactile mechanoreceptors) sit in the stratum basale; Langerhans cells (antigen-presenting cells) sit primarily in the stratum spinosum."
+      },
+      {
+        "q": "Why does a superficial first-degree burn heal without bleeding or scarring?",
+        "a": "Because the epidermis is avascular and the intact stratum basale stem cells regenerate the epithelium above the basement membrane without dermal fibrosis."
+      }
+    ],
+    "recall": {
+      "question": "Which epidermal layer is present only in thick skin (palms and soles)?",
+      "options": ["Stratum Corneum", "Stratum Lucidum", "Stratum Spinosum", "Stratum Basale"],
+      "answerIndex": 1,
+      "explanation": "Stratum lucidum is a thin, translucent layer found only in thick skin of the palms and soles."
+    }
+  },
+  {
+    "id": "dermis",
+    "name": "Dermis",
+    "meshNames": ["dermis", "papillary", "reticular", "corium", "skin_mid"],
+    "system": "Integumentary",
+    "syllabusTag": "Module 1 · Histology & Skin",
+    "color": "#d4847a",
+    "position": [0, 1.52, 0],
+    "size": [4.2, 0.72, 3.2],
+    "peelOrder": 2,
+    "spotterHint": "Houses glands, hair follicles, capillary loops, and mechanoreceptors such as Meissner and Pacinian corpuscles.",
+    "overview": {
+      "summary": "Dense irregular connective tissue layer beneath the epidermis providing tensile strength, elasticity, blood supply, and sensory receptors.",
+      "depth": "Superficial-Mid (1 – 4 mm)",
+      "keyFact": "Houses hair follicles, sweat glands, sebaceous glands, capillaries, and nerve endings."
+    },
+    "layers": [
+      "Papillary Dermis (loose areolar CT, dermal papillae, Meissner corpuscles)",
+      "Reticular Dermis (dense irregular CT, collagen Type I, Pacinian corpuscles)"
+    ],
+    "clinical": [
+      "Second-degree (partial-thickness) burns extend into the dermis — blisters form and severe pain occurs.",
+      "Striae (stretch marks) result from tearing of dermal collagen and elastic fibers.",
+      "Intradermal injections (e.g., PPD/Mantoux test) target the dermis."
+    ],
+    "viva": [
+      {
+        "q": "What are Langer's (cleavage) lines and why do surgeons care about them?",
+        "a": "They correspond to the predominant orientation of collagen bundles in the reticular dermis. Incisions made parallel to Langer's lines heal with minimal tension and thinner scars."
+      },
+      {
+        "q": "Contrast the tissue type of the papillary and reticular dermis.",
+        "a": "The papillary dermis is loose areolar connective tissue with capillary loops, while the deeper reticular dermis is dense irregular connective tissue rich in Type I collagen."
+      }
+    ],
+    "recall": {
+      "question": "Which collagen type predominates in the reticular dermis?",
+      "options": ["Type I Collagen", "Type II Collagen", "Type IV Collagen", "Type X Collagen"],
+      "answerIndex": 0,
+      "explanation": "The reticular dermis is dense irregular connective tissue rich in Type I collagen for tensile strength."
+    }
+  },
+  {
+    "id": "hypodermis",
+    "name": "Hypodermis (Superficial Fascia)",
+    "meshNames": ["hypodermis", "subcutaneous", "superficial_fascia", "adipose", "fat_layer", "subcutis"],
+    "system": "Fascia",
+    "syllabusTag": "Module 1 · Gross Anatomy",
+    "color": "#eab654",
+    "position": [0, 0.86, 0],
+    "size": [4.2, 0.58, 3.2],
+    "peelOrder": 3,
+    "spotterHint": "Rich in white adipose lobules, superficial veins, and cutaneous nerves; standard target for insulin injections.",
+    "overview": {
+      "summary": "Subcutaneous loose connective and adipose tissue layer anchoring the skin to underlying deep fascia while providing insulation and energy storage.",
+      "depth": "Subcutaneous",
+      "keyFact": "Not technically part of the skin, though essential for thermoregulation and cushioning."
+    },
+    "layers": [
+      "Adipose Lobules (white fat cells)",
+      "Fibrous Septa (connect skin to deep fascia)",
+      "Superficial Cutaneous Nerves & Veins"
+    ],
+    "clinical": [
+      "Subcutaneous (SC) injections like insulin and heparin are delivered into the hypodermis for steady absorption.",
+      "Third-degree burns destroy the epidermis and dermis, extending into subcutaneous tissue — painless due to nerve destruction."
+    ],
+    "viva": [
+      {
+        "q": "Name two major anatomical sites where the hypodermis contains little or no fat.",
+        "a": "The eyelids, external ear (pinna), penis, and scrotum — allowing thin, pliable skin movement without bulk."
+      },
+      {
+        "q": "Why do third-degree burns often feel paradoxically painless at the center of the lesion?",
+        "a": "Full-thickness destruction destroys the sensory nerve endings running through the dermis and superficial subcutaneous plane."
+      }
+    ],
+    "recall": {
+      "question": "Which medication is classically administered into the hypodermis?",
+      "options": ["Insulin", "Tuberculin (PPD)", "Intravenous Normal Saline", "Epidural Anesthetic"],
+      "answerIndex": 0,
+      "explanation": "Insulin is given subcutaneously into the hypodermis for slow, consistent absorption."
+    }
+  },
+  {
+    "id": "deep_fascia",
+    "name": "Deep Fascia",
+    "meshNames": ["deep_fascia", "fascia_profunda", "investing_fascia", "fascia", "aponeurosis"],
+    "system": "Fascia",
+    "syllabusTag": "Module 2 · Musculoskeletal",
+    "color": "#cbd5e1",
+    "position": [0, 0.43, 0],
+    "size": [4.2, 0.24, 3.2],
+    "peelOrder": 4,
+    "spotterHint": "Thin, inelastic fibrous sheet that partitions limbs into compartments and must be sliced open in compartment syndrome.",
+    "overview": {
+      "summary": "Tough, inelastic fibrous sheet surrounding muscles, forming intermuscular septa and compartments in the limbs.",
+      "depth": "Deep Investing Layer",
+      "keyFact": "Limits swelling inside muscle compartments and assists venous return via the musculovenous pump."
+    },
+    "layers": [
+      "Investing Layer (encases muscle groups)",
+      "Intermuscular Septa (divides limbs into compartments)",
+      "Retinacula (thickened bands stabilizing tendons)"
+    ],
+    "clinical": [
+      "Compartment syndrome occurs when pressure rises inside a closed deep fascial compartment, compressing vessels and nerves.",
+      "Emergency fasciotomy slices open the deep fascia to relieve pressure and prevent muscle necrosis."
+    ],
+    "viva": [
+      {
+        "q": "Why is deep fascia absent on the face and anterior abdominal wall?",
+        "a": "Its inelasticity would restrict facial expression and prevent abdominal wall distension during respiration, digestion, or pregnancy."
+      },
+      {
+        "q": "How does deep fascia assist venous return from the lower limb?",
+        "a": "By forming a tight sleeve around contracting muscles so inward/outward expansion compresses deep veins and pushes blood upward past one-way valves."
+      }
+    ],
+    "recall": {
+      "question": "What is the definitive emergency surgical treatment for acute compartment syndrome?",
+      "options": ["Fasciotomy", "Subcutaneous drainage", "Skin grafting", "Tendon release"],
+      "answerIndex": 0,
+      "explanation": "Fasciotomy opens the inelastic deep fascia to immediately decompress the compartment."
+    }
+  },
+  {
+    "id": "muscle",
+    "name": "Skeletal Muscle",
+    "meshNames": ["muscle", "skeletal_muscle", "muscular", "myofibril", "fascicle", "belly"],
+    "system": "Muscular",
+    "syllabusTag": "Module 2 · Musculoskeletal",
+    "color": "#b93c3c",
+    "position": [0, -0.22, 0],
+    "size": [4.2, 1.02, 3.2],
+    "peelOrder": 5,
+    "spotterHint": "Striated, voluntary contractile plane wrapped sequentially in epimysium, perimysium, and endomysium.",
+    "overview": {
+      "summary": "Voluntary, striated muscle tissue generating force and movement through actin-myosin sliding filaments.",
+      "depth": "Deep Muscular Compartment",
+      "keyFact": "Supplied by somatic motor neurons and drained by accompanying venae comitantes."
+    },
+    "layers": [
+      "Epimysium (outer fibrous wrap)",
+      "Perimysium (surrounds muscle fascicles)",
+      "Endomysium (surrounds individual muscle fibers)"
+    ],
+    "clinical": [
+      "Intramuscular (IM) injections (e.g., vaccines) target well-vascularized muscles like the deltoid or vastus lateralis.",
+      "Rhabdomyolysis releases myoglobin into the blood following severe muscle breakdown."
+    ],
+    "viva": [
+      {
+        "q": "What constitutes a triad in skeletal muscle and where is it positioned?",
+        "a": "One T-tubule flanked by two terminal cisternae of the sarcoplasmic reticulum, positioned at the junction of the A-band and I-band."
+      },
+      {
+        "q": "Why are the deltoid and vastus lateralis preferred for intramuscular injections?",
+        "a": "They offer substantial muscle bulk with high vascularity while avoiding major superficial nerves and large blood vessels when landmarked properly."
+      }
+    ],
+    "recall": {
+      "question": "Which connective tissue layer wraps an individual bundle (fascicle) of muscle fibers?",
+      "options": ["Epimysium", "Perimysium", "Endomysium", "Periosteum"],
+      "answerIndex": 1,
+      "explanation": "Perimysium surrounds fascicles, while endomysium wraps single fibers and epimysium wraps the whole muscle."
+    }
+  },
+  {
+    "id": "neurovascular",
+    "name": "Neurovascular Bundle",
+    "meshNames": ["neurovascular", "artery", "vein", "nerve", "vessel", "vascular", "bundle", "capillary"],
+    "system": "Neurovascular",
+    "syllabusTag": "Module 2 · Limbs & Pathways",
+    "color": "#eab308",
+    "position": [0, -0.94, 0],
+    "size": [3.8, 0.36, 1.0],
+    "peelOrder": 6,
+    "spotterHint": "Protected deep corridor carrying thick-walled arterial supply, valved venous return, and peripheral nerve axons together.",
+    "overview": {
+      "summary": "Protected anatomical corridor carrying a major artery, accompanying vein(s), and peripheral nerve together.",
+      "depth": "Deep Neurovascular Plane",
+      "keyFact": "Typically travels close to bone or deep within intermuscular planes for protection."
+    },
+    "layers": [
+      "Artery (thick muscular wall, high-pressure oxygenated blood)",
+      "Vein (thin wall with valves, low-pressure venous return)",
+      "Peripheral Nerve (axon fascicles wrapped in epineurium)"
+    ],
+    "clinical": [
+      "Fractures of adjacent bone (e.g., midshaft humerus) can injure the bundled nerve or artery.",
+      "Knowing neurovascular planes is essential for safe surgical incisions and regional nerve blocks."
+    ],
+    "viva": [
+      {
+        "q": "Which peripheral nerve connective tissue layer forms the blood-nerve barrier?",
+        "a": "The perineurium, which surrounds each nerve fascicle with tight junctions separating axons from surrounding interstitial fluid."
+      },
+      {
+        "q": "What classic structures are endangered in a midshaft humeral fracture?",
+        "a": "The radial nerve (causing wrist drop) and the profunda brachii artery running within the radial groove."
+      }
+    ],
+    "recall": {
+      "question": "Which vessel in a neurovascular bundle typically has the thickest muscular wall?",
+      "options": ["Artery", "Vein", "Lymphatic vessel", "Capillary"],
+      "answerIndex": 0,
+      "explanation": "Arteries withstand high systemic blood pressure and therefore have a thicker tunica media."
+    }
+  },
+  {
+    "id": "bone",
+    "name": "Cortical & Trabecular Bone",
+    "meshNames": ["bone", "cortical", "trabecular", "periosteum", "osteon", "femur", "humerus", "marrow", "skeleton"],
+    "system": "Skeletal",
+    "syllabusTag": "Module 2 · Osteology",
+    "color": "#e7e5e4",
+    "position": [0, -1.62, 0],
+    "size": [4.2, 0.92, 3.2],
+    "peelOrder": 7,
+    "spotterHint": "Deepest mineralized structural core sheathed in a pain-sensitive osteogenic covering and built from osteons.",
+    "overview": {
+      "summary": "Rigid mineralized connective tissue providing structural framework, leverage for muscles, organ protection, and calcium homeostasis.",
+      "depth": "Deepest Core Layer",
+      "keyFact": "Covered externally by pain-sensitive periosteum containing osteoprogenitor cells."
+    },
+    "layers": [
+      "Periosteum (outer fibrous + inner osteogenic layer)",
+      "Cortical (Compact) Bone (osteons / Haversian systems)",
+      "Trabecular (Spongy) Bone (hematopoietic marrow spaces)"
+    ],
+    "clinical": [
+      "Osteoporosis reduces bone mineral density, raising fragility fracture risk in the hip and vertebrae.",
+      "Periosteal nerves make bone fractures intensely painful when the periosteum is stretched or torn."
+    ],
+    "viva": [
+      {
+        "q": "Differentiate Haversian canals from Volkmann's canals.",
+        "a": "Haversian canals run longitudinally at the center of osteons carrying vessels and nerves; Volkmann's canals run transversely to interconnect Haversian canals with the periosteum and marrow cavity."
+      },
+      {
+        "q": "How is the periosteum firmly anchored to the underlying compact bone?",
+        "a": "By penetrating Type I collagen bundles called Sharpey's (perforating) fibers."
+      }
+    ],
+    "recall": {
+      "question": "What is the functional structural unit of compact (cortical) bone?",
+      "options": ["Osteon (Haversian system)", "Sarcomere", "Nephron", "Acinus"],
+      "answerIndex": 0,
+      "explanation": "Compact bone is organized into concentric lamellae surrounding a central Haversian canal, forming an osteon."
+    }
+  }
+]

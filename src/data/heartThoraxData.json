@@ -1,0 +1,335 @@
+[
+  {
+    "id": "thoracic_cage",
+    "name": "Thoracic Cage (Sternum & Ribs)",
+    "meshNames": ["thoracic_cage", "ribcage", "ribs", "rib", "sternum", "manubrium", "xiphoid", "costal"],
+    "system": "Skeletal",
+    "syllabusTag": "Thorax · Osteology & Wall",
+    "color": "#dfd6c7",
+    "position": [0, 0.15, 0.35],
+    "size": [3.5, 2.2, 1.8],
+    "peelOrder": 1,
+    "spotterHint": "Protective anterior osseocartilaginous shield sheltering the heart; neurovascular bundles travel in grooves along each inferior rib border.",
+    "overview": {
+      "summary": "The sternum, twelve pairs of ribs, costal cartilages, and thoracic vertebrae form a mobile protective cage that expands to generate negative intrathoracic pressure for breathing.",
+      "depth": "Superficial Thoracic Wall",
+      "keyFact": "Intercostal vein, artery, and nerve (VAN) run superior-to-inferior inside the costal groove beneath each rib."
+    },
+    "layers": [
+      "Sternum (manubrium, body, and xiphoid process)",
+      "True Ribs (pairs 1–7, attach directly to sternum via costal cartilage)",
+      "False & Floating Ribs (pairs 8–10 indirect; 11–12 terminate freely)",
+      "Intercostal Spaces (external, internal, and innermost muscles)"
+    ],
+    "clinical": [
+      "Chest tubes (tube thoracostomy) are inserted just above the superior border of a rib to avoid injuring the intercostal VAN bundle.",
+      "Median sternotomy splits the sternum longitudinally for open-heart surgical access.",
+      "Severe rib fractures can lacerate pleura or lung parenchyma, causing pneumothorax or hemothorax."
+    ],
+    "viva": [
+      {
+        "q": "Why should thoracocentesis or chest tube insertion hug the superior border of a rib?",
+        "a": "The intercostal vein, artery, and nerve (VAN) run inside the costal groove along the inferior border of the rib above, so entering above the lower rib minimizes bleeding and nerve injury."
+      },
+      {
+        "q": "What clinical landmark lies at the sternal angle (angle of Louis)?",
+        "a": "The junction of the manubrium and sternal body aligns with the second costal cartilage, the T4–T5 vertebral level, tracheal bifurcation, and start/end of the aortic arch."
+      }
+    ],
+    "recall": {
+      "question": "From superior to inferior, what is the order of structures inside the costal groove?",
+      "options": [
+        "Artery, Vein, Nerve (AVN)",
+        "Vein, Artery, Nerve (VAN)",
+        "Nerve, Artery, Vein (NAV)",
+        "Vein, Nerve, Artery (VNA)"
+      ],
+      "answerIndex": 1,
+      "explanation": "Inside each costal groove beneath the rib, the structures run Vein (highest), Artery, then Nerve (lowest) — remembered by the mnemonic VAN."
+    }
+  },
+  {
+    "id": "pericardium",
+    "name": "Pericardium",
+    "meshNames": ["pericardium", "pericardial_sac", "fibrous_pericardium", "serous_pericardium", "epicardium"],
+    "system": "Cardiovascular",
+    "syllabusTag": "Thorax · Mediastinum",
+    "color": "#d5cfc4",
+    "position": [0, -0.05, 0],
+    "size": [2.4, 2.7, 2.1],
+    "peelOrder": 2,
+    "spotterHint": "Tough inelastic sac anchored to the diaphragm's central tendon; rapid fluid buildup here compresses the heart and causes Beck's triad.",
+    "overview": {
+      "summary": "A double-layered fibroserous sac enclosing the heart and roots of the great vessels, preventing sudden overdistension and providing a frictionless surface for contraction.",
+      "depth": "Middle Mediastinum Envelope",
+      "keyFact": "Contains roughly 15–50 mL of lubricating serous fluid between its parietal and visceral layers."
+    },
+    "layers": [
+      "Fibrous Pericardium (tough outer collagen layer fused to central tendon of diaphragm)",
+      "Parietal Layer of Serous Pericardium (lines inner surface of fibrous sac)",
+      "Pericardial Cavity (potential space containing serous fluid)",
+      "Visceral Layer / Epicardium (adherent directly to myocardium)"
+    ],
+    "clinical": [
+      "Cardiac tamponade occurs when blood or fluid accumulates rapidly in the inelastic sac — presenting with Beck's triad (hypotension, muffled heart sounds, jugular venous distension).",
+      "Pericardiocentesis is classically performed via a subxiphoid approach angled toward the left shoulder.",
+      "Phrenic nerves (C3–C5) supply somatic pain sensation to the fibrous and parietal pericardium, causing pain referred to the shoulder tip."
+    ],
+    "viva": [
+      {
+        "q": "Which nerve carries somatic pain from the fibrous pericardium, and where is that pain referred?",
+        "a": "The phrenic nerve (C3–C5), which refers pain to the C3–C5 supraclavicular / shoulder-tip dermatome."
+      },
+      {
+        "q": "What is the clinical utility of the transverse pericardial sinus during cardiac surgery?",
+        "a": "Sitting posterior to the ascending aorta and pulmonary trunk and anterior to the SVC, it allows surgeons to pass a clamp or ligature around the arterial outflow tracts for cardiopulmonary bypass."
+      }
+    ],
+    "recall": {
+      "question": "Which trio of findings defines Beck's triad in acute cardiac tamponade?",
+      "options": [
+        "Hypertension, bounding pulses, clear lung fields",
+        "Hypotension, muffled heart sounds, jugular venous distension",
+        "Fever, friction rub, elevated troponin",
+        "Bradycardia, widened pulse pressure, irregular respirations"
+      ],
+      "answerIndex": 1,
+      "explanation": "External compression restricts ventricular filling, producing low blood pressure, muffled heart sounds, and elevated systemic venous pressure (JVD)."
+    }
+  },
+  {
+    "id": "great_vessels",
+    "name": "Great Vessels",
+    "meshNames": ["great_vessels", "aorta", "aortic_arch", "superior_vena_cava", "svc", "pulmonary_trunk", "pulmonary_artery", "brachiocephalic"],
+    "system": "Vascular",
+    "syllabusTag": "Thorax · Mediastinum",
+    "color": "#a93a32",
+    "position": [0, 1.25, -0.05],
+    "size": [2.2, 1.2, 1.2],
+    "peelOrder": 3,
+    "spotterHint": "Major inflow and outflow highways crowning the base of the heart, including the arch giving off three superior branches.",
+    "overview": {
+      "summary": "The major arterial and venous trunks entering and leaving the heart base: the superior vena cava, pulmonary trunk, ascending aorta, and aortic arch.",
+      "depth": "Superior Base of Heart",
+      "keyFact": "The aortic arch branches from right to left into the brachiocephalic trunk, left common carotid artery, and left subclavian artery."
+    },
+    "layers": [
+      "Superior Vena Cava (drains upper body venous blood into right atrium)",
+      "Ascending Aorta & Aortic Arch (systemic high-pressure outflow)",
+      "Pulmonary Trunk (bifurcates into left & right pulmonary arteries)",
+      "Arch Branches (brachiocephalic trunk, left common carotid, left subclavian)"
+    ],
+    "clinical": [
+      "Aortic dissection presents with sudden, tearing chest pain radiating to the back between the scapulae.",
+      "The left recurrent laryngeal nerve hooks underneath the aortic arch at the ligamentum arteriosum; arch aneurysms can cause hoarseness.",
+      "Coarctation of the aorta produces upper-limb hypertension, weak femoral pulses, and rib notching."
+    ],
+    "viva": [
+      {
+        "q": "Name the three major branches arising directly from the aortic arch in order.",
+        "a": "From right to left (proximal to distal): brachiocephalic trunk, left common carotid artery, and left subclavian artery."
+      },
+      {
+        "q": "Which cranial nerve branch loops around the ligamentum arteriosum beneath the aortic arch?",
+        "a": "The left recurrent laryngeal nerve, a branch of the left vagus nerve (CN X)."
+      }
+    ],
+    "recall": {
+      "question": "Which vessel is the first branch arising from the aortic arch?",
+      "options": [
+        "Left common carotid artery",
+        "Brachiocephalic trunk",
+        "Left subclavian artery",
+        "Right coronary artery"
+      ],
+      "answerIndex": 1,
+      "explanation": "The brachiocephalic trunk arises first and subsequently divides into the right common carotid and right subclavian arteries."
+    }
+  },
+  {
+    "id": "coronary_vessels",
+    "name": "Coronary Vessels",
+    "meshNames": ["coronary", "coronary_vessels", "lad", "lcx", "rca", "cardiac_vein", "coronary_sinus"],
+    "system": "Vascular",
+    "syllabusTag": "Thorax · Coronary Supply",
+    "color": "#c23b2f",
+    "position": [0, 0.02, 0.65],
+    "size": [1.8, 1.5, 0.9],
+    "peelOrder": 4,
+    "spotterHint": "Epicardial vessels arising directly above the aortic valve cusps; one anterior branch supplies most of the interventricular septum.",
+    "overview": {
+      "summary": "The heart's dedicated arterial supply and venous drainage running along the epicardial sulci, filling predominantly during ventricular diastole.",
+      "depth": "Epicardial Surface",
+      "keyFact": "Coronary arteries branch off the ascending aorta immediately superior to the aortic valve cusps."
+    },
+    "layers": [
+      "Left Anterior Descending (LAD / anterior interventricular artery)",
+      "Left Circumflex Artery (LCX, travels in left AV groove)",
+      "Right Coronary Artery (RCA, supplies SA node ~60% & AV node ~80%)",
+      "Great Cardiac Vein & Coronary Sinus (drain into right atrium)"
+    ],
+    "clinical": [
+      "Occlusion of the LAD causes anterior wall and septal myocardial infarction — often called the 'widowmaker' because it supplies ~45–55% of the left ventricle.",
+      "Inferior wall MI usually reflects RCA occlusion and frequently triggers bradycardia or AV block.",
+      "Coronary dominance is defined by whichever artery gives rise to the posterior interventricular artery (PDA) — right-dominant in ~85% of people."
+    ],
+    "viva": [
+      {
+        "q": "During which phase of the cardiac cycle does left ventricular myocardium receive most of its coronary blood flow?",
+        "a": "Diastole, because systolic contraction compresses intramural coronary vessels inside the thick left ventricular wall."
+      },
+      {
+        "q": "How is coronary artery dominance determined?",
+        "a": "By whether the posterior interventricular (descending) artery originates from the RCA (right-dominant, ~85%), LCX (left-dominant), or both (codominant)."
+      }
+    ],
+    "recall": {
+      "question": "Which coronary artery supplies the anterior two-thirds of the interventricular septum?",
+      "options": [
+        "Right coronary artery (RCA)",
+        "Left circumflex artery (LCX)",
+        "Left anterior descending (LAD) artery",
+        "Marginal branch"
+      ],
+      "answerIndex": 2,
+      "explanation": "The LAD descends in the anterior interventricular groove and gives off septal perforators feeding the anterior two-thirds of the septum."
+    }
+  },
+  {
+    "id": "myocardium",
+    "name": "Myocardium (Heart Wall)",
+    "meshNames": ["myocardium", "heart_wall", "heart_muscle", "cardiac_muscle", "heart_outer", "heart"],
+    "system": "Muscular",
+    "syllabusTag": "Thorax · Cardiac Structure",
+    "color": "#9b312d",
+    "position": [0, -0.1, 0],
+    "size": [1.84, 2.3, 1.56],
+    "peelOrder": 5,
+    "spotterHint": "Striated involuntary contractile wall joined by intercalated discs; dramatically thicker around the left ventricle than the right.",
+    "overview": {
+      "summary": "Thick spirally arranged cardiac muscle responsible for synchronous ventricular contraction, powered by abundant mitochondria and joined electrically by intercalated discs.",
+      "depth": "Middle Cardiac Wall",
+      "keyFact": "Left ventricular myocardium is roughly three times thicker than the right because it pumps against high systemic resistance."
+    },
+    "layers": [
+      "Epicardium (visceral serous outer layer)",
+      "Myocardium (helical bundles of branched striated cardiomyocytes)",
+      "Subendocardial Layer (hosts Purkinje conduction fibers)",
+      "Endocardium (smooth simple squamous endothelial lining)"
+    ],
+    "clinical": [
+      "Myocardial infarction triggers coagulative necrosis of cardiomyocytes and releases cardiac troponin I and T into the bloodstream.",
+      "Chronic hypertension or aortic stenosis causes concentric left ventricular hypertrophy, stiffening ventricular filling.",
+      "Cardiac muscle heals by fibrous scar rather than regenerating cardiomyocytes."
+    ],
+    "viva": [
+      {
+        "q": "What are the two main functional junctions within intercalated discs?",
+        "a": "Desmosomes (fascia adherens / macula adherens) provide mechanical anchoring, while gap junctions provide low-resistance electrical coupling so the heart contracts as a functional syncytium."
+      },
+      {
+        "q": "Why does the left ventricle require a far thicker wall than the right ventricle?",
+        "a": "According to Laplace's law, pumping against systemic pressure (~120 mmHg) generates far greater wall stress than pumping against low pulmonary pressure (~25 mmHg)."
+      }
+    ],
+    "recall": {
+      "question": "Which component of intercalated discs allows rapid electrical spread between adjacent cardiomyocytes?",
+      "options": ["Tight junctions", "Gap junctions", "Hemidesmosomes", "Elastic laminae"],
+      "answerIndex": 1,
+      "explanation": "Gap junctions (nexuses) let action potential ions pass directly between cells, synchronizing myocardial contraction."
+    }
+  },
+  {
+    "id": "heart_chambers",
+    "name": "Four Heart Chambers",
+    "meshNames": ["heart_chambers", "chambers", "right_atrium", "right_ventricle", "left_atrium", "left_ventricle", "septum", "atrium", "ventricle"],
+    "system": "Cardiovascular",
+    "syllabusTag": "Thorax · Cardiac Structure",
+    "color": "#7c2d36",
+    "position": [0, -0.1, 0],
+    "size": [1.5, 1.9, 1.2],
+    "peelOrder": 6,
+    "spotterHint": "Two superior receiving cavities and two inferior pumping cavities separated by septa; the thick left-sided cavity forms the cardiac apex.",
+    "overview": {
+      "summary": "Paired low-pressure atria receive venous return while paired high-pressure ventricles eject blood sequentially into pulmonary and systemic circuits.",
+      "depth": "Internal Cardiac Cavities",
+      "keyFact": "The right ventricle sits most anteriorly behind the sternum; the left atrium sits most posteriorly beside the esophagus."
+    },
+    "layers": [
+      "Right Atrium (receives SVC, IVC, coronary sinus; fossa ovalis)",
+      "Right Ventricle (moderator band, most anterior surface, pulmonary outflow)",
+      "Left Atrium (receives four pulmonary veins, most posterior chamber)",
+      "Left Ventricle (thickest wall, papillary muscles, forms anatomical apex)"
+    ],
+    "clinical": [
+      "In atrial fibrillation, stasis inside the left atrial appendage predisposes to thrombus formation and embolic stroke.",
+      "Left atrial enlargement compresses the adjacent esophagus (dysphagia) or left recurrent laryngeal nerve.",
+      "Ventricular septal defects (VSD) most commonly occur in the thin membranous part of the interventricular septum."
+    ],
+    "viva": [
+      {
+        "q": "Which chamber forms the majority of the anterior surface, and which forms the base (posterior surface) of the heart?",
+        "a": "The right ventricle forms most of the anterior (sternocostal) surface, while the left atrium forms most of the posterior base."
+      },
+      {
+        "q": "What is the septomarginal trabecula (moderator band) and which chamber contains it?",
+        "a": "A muscular bridge in the right ventricle carrying the right bundle branch from the interventricular septum to the anterior papillary muscle."
+      }
+    ],
+    "recall": {
+      "question": "Which chamber forms the anatomical apex of the normal adult heart?",
+      "options": ["Right atrium", "Right ventricle", "Left atrium", "Left ventricle"],
+      "answerIndex": 3,
+      "explanation": "The thick-walled left ventricle tapers inferiorly, anteriorly, and to the left to form the apex (5th left intercostal space, midclavicular line)."
+    }
+  },
+  {
+    "id": "heart_valves",
+    "name": "Fibrous Skeleton & Valves",
+    "meshNames": ["heart_valves", "valves", "tricuspid", "mitral", "bicuspid", "aortic_valve", "pulmonary_valve", "fibrous_skeleton"],
+    "system": "Cardiovascular",
+    "syllabusTag": "Thorax · Valves & Auscultation",
+    "color": "#e9e2d4",
+    "position": [0, 0.12, 0.04],
+    "size": [1.3, 0.65, 1.0],
+    "peelOrder": 7,
+    "spotterHint": "Four dense collagen rings preventing backflow across chambers and outflow tracts; closure creates the classic S1 and S2 heart sounds.",
+    "overview": {
+      "summary": "Two atrioventricular and two semilunar valves anchored in the collagenous cardiac skeleton ensure unidirectional blood flow while electrically insulating atria from ventricles.",
+      "depth": "Central Valvular Plane",
+      "keyFact": "Closure of the AV valves produces S1 ('lub'); closure of the semilunar valves produces S2 ('dub')."
+    },
+    "layers": [
+      "Tricuspid Valve (3 cusps, right AV orifice)",
+      "Pulmonary Valve (3 semilunar cusps, RV outflow)",
+      "Mitral / Bicuspid Valve (2 cusps, left AV orifice with papillary anchorage)",
+      "Aortic Valve (3 semilunar cusps with left & right coronary ostia above)"
+    ],
+    "clinical": [
+      "Mitral valve is the most frequently affected valve in rheumatic heart disease, producing an opening snap and diastolic rumble in stenosis.",
+      "Aortic stenosis generates a harsh crescendo-decrescendo systolic murmur radiating into the carotid arteries.",
+      "Rupture of a papillary muscle post-MI causes acute mitral regurgitation with sudden pulmonary edema."
+    ],
+    "viva": [
+      {
+        "q": "What dual role does the cardiac fibrous skeleton perform besides anchoring the four valves?",
+        "a": "It prevents valve orifices from stretching under pressure and acts as an electrical insulator between atria and ventricles so impulses must pass through the AV node."
+      },
+      {
+        "q": "Where do chordae tendineae attach, and what prevents them from letting AV cusps flip into the atria?",
+        "a": "They connect the free edges of the tricuspid and mitral cusps to ventricular papillary muscles, which contract alongside the ventricles to keep tension during systole."
+      }
+    ],
+    "recall": {
+      "question": "Which valves close to generate the first heart sound (S1)?",
+      "options": [
+        "Aortic and pulmonary valves",
+        "Mitral and tricuspid (AV) valves",
+        "Tricuspid and pulmonary valves",
+        "Mitral and aortic valves"
+      ],
+      "answerIndex": 1,
+      "explanation": "S1 ('lub') marks the onset of ventricular systole when rising ventricular pressure snaps the mitral and tricuspid valves shut."
+    }
+  }
+]
