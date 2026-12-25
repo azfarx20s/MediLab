@@ -1,8 +1,13 @@
 import React from 'react'
 import { motion } from 'framer-motion'
-import { Layers, Focus, Eye, EyeOff, RotateCcw } from 'lucide-react'
+import { Layers, Focus, Eye, EyeOff, RotateCcw, Bone } from 'lucide-react'
 
 export default function ControlDock({
+  regionMode = 'layered',
+  showSkeleton = true,
+  onToggleSkeleton,
+  sex = 'male',
+  onChangeSex,
   presets = [],
   peelAmount,
   setPeelAmount,
@@ -14,6 +19,90 @@ export default function ControlDock({
   onSelectPreset,
   onReset,
 }) {
+  if (regionMode === 'full-body') {
+    return (
+      <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-30 max-w-[calc(100vw-1rem)]">
+        <div className="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-1.5 rounded-full bg-[#FFFDF8]/94 backdrop-blur-md border border-[#D8CFC0] shadow-[0_14px_40px_-14px_rgba(28,25,23,0.22)]">
+          {/* Toggle 1: Skeleton */}
+          <button
+            type="button"
+            onClick={onToggleSkeleton}
+            aria-pressed={showSkeleton}
+            className={`min-h-10 px-2.5 sm:px-3.5 rounded-full inline-flex items-center gap-1.5 text-xs font-medium transition-all duration-200 cursor-pointer whitespace-nowrap ${
+              showSkeleton
+                ? 'bg-[#1E3A8A] text-[#FFFDF8] shadow-xs'
+                : 'text-[#4C453D] hover:text-[#1C1917] hover:bg-[#EFE9DD]'
+            }`}
+          >
+            <Bone className="w-3.5 h-3.5 shrink-0" />
+            <span>Skeleton</span>
+          </button>
+
+          <div className="h-5 w-px bg-[#DFD7C9] shrink-0 mx-0.5" />
+
+          {/* Toggle 2: Male */}
+          <button
+            type="button"
+            onClick={() => onChangeSex('male')}
+            aria-pressed={sex === 'male'}
+            className={`min-h-10 px-3 sm:px-3.5 rounded-full inline-flex items-center justify-center text-xs font-medium transition-all duration-200 cursor-pointer whitespace-nowrap ${
+              sex === 'male'
+                ? 'bg-[#1C1917] text-[#FFFDF8] shadow-xs'
+                : 'text-[#4C453D] hover:text-[#1C1917] hover:bg-[#EFE9DD]'
+            }`}
+          >
+            Male
+          </button>
+
+          {/* Toggle 3: Female */}
+          <button
+            type="button"
+            onClick={() => onChangeSex('female')}
+            aria-pressed={sex === 'female'}
+            className={`min-h-10 px-3 sm:px-3.5 rounded-full inline-flex items-center justify-center text-xs font-medium transition-all duration-200 cursor-pointer whitespace-nowrap ${
+              sex === 'female'
+                ? 'bg-[#1C1917] text-[#FFFDF8] shadow-xs'
+                : 'text-[#4C453D] hover:text-[#1C1917] hover:bg-[#EFE9DD]'
+            }`}
+          >
+            Female
+          </button>
+
+          <div className="h-5 w-px bg-[#DFD7C9] shrink-0 mx-0.5" />
+
+          <button
+            type="button"
+            onClick={() => setSpotterMode((prev) => !prev)}
+            title={spotterMode ? 'Exit Spotter' : 'Spotter Mode'}
+            aria-label={spotterMode ? 'Exit Spotter' : 'Spotter Mode'}
+            className={`min-h-10 min-w-9 px-2 sm:px-3 rounded-full inline-flex items-center justify-center gap-1.5 text-xs font-medium transition-all duration-200 cursor-pointer ${
+              spotterMode
+                ? 'bg-[#1C1917] text-[#FFFDF8] shadow-sm'
+                : 'text-[#1C1917] hover:bg-[#EFE9DD]'
+            }`}
+          >
+            {spotterMode ? (
+              <EyeOff className="w-3.5 h-3.5 shrink-0" />
+            ) : (
+              <Eye className="w-3.5 h-3.5 shrink-0" />
+            )}
+            <span className="hidden sm:inline">{spotterMode ? 'Spotter On' : 'Spotter'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onReset}
+            title="Reset View"
+            aria-label="Reset View"
+            className="min-h-10 min-w-9 p-2 rounded-full text-[#5C544B] hover:text-[#1C1917] hover:bg-[#EFE9DD] transition-all duration-200 hover:-rotate-45 cursor-pointer flex items-center justify-center"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   const activePresetId = presets.reduce(
     (closest, preset) => {
       const diff = Math.abs(peelAmount - preset.peel)
@@ -26,7 +115,7 @@ export default function ControlDock({
   ).id
 
   return (
-    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2 max-w-[calc(100vw-1.5rem)]">
+    <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2 max-w-[calc(100vw-1.5rem)]">
       {/* Quick Layer-by-Layer Peel Presets */}
       <div className="flex items-center gap-0.5 p-1 rounded-full bg-[#FFFDF8]/92 backdrop-blur-md border border-[#D8CFC0] shadow-[0_10px_28px_-14px_rgba(28,25,23,0.2)]">
         {presets.map((preset) => {

@@ -1,31 +1,48 @@
-import skinToBoneData from './anatomyData.json'
+import { BODY_PARTS } from './bodyAnatomyData'
 import heartThoraxData from './heartThoraxData.json'
+
+const normalizedBodyParts = BODY_PARTS.map((part) => {
+  const shortRegion = part.regionTag.split('·')[0].trim()
+  const isBodyOnly = !part.views.includes('skeleton') && part.views.includes('body')
+
+  return {
+    ...part,
+    system: shortRegion,
+    syllabusTag: isBodyOnly ? 'Body Form · Visceral' : `Whole Body · ${shortRegion}`,
+    position: [0, part.focusY * 0.45, 0],
+    overview: {
+      summary: part.topics.osteology.summary,
+      depth: part.latinName,
+      keyFact: part.spotterHint,
+    },
+    layers: part.topics.osteology.points,
+    clinical: part.topics.clinical.points,
+    viva: part.topics.viva,
+    recall: part.topics.recall,
+  }
+})
 
 export const REGIONS = [
   {
-    id: 'skin-to-bone',
-    label: 'Skin to Bone',
-    volume: 'Vol. I · Integument to Bone',
-    eyebrow: 'Interactive Medical Atlas · Cross-Section',
+    id: 'whole-body',
+    mode: 'full-body',
+    label: 'Whole Body',
+    volume: 'Vol. I · Skeletal & Body Atlas',
+    eyebrow: 'Interactive Medical Atlas · Whole Body',
     heroTitleBefore: 'Human anatomy,',
-    heroHighlight: 'peeled back',
-    heroTitleAfter: 'layer by layer.',
+    heroHighlight: 'floating in full',
+    heroTitleAfter: 'male & female.',
     heroDescription:
-      'Scroll to dissect from epidermis down to cortical bone. Click any structure to isolate it in 3D, drill oral viva flashcards, or launch a timed OSPE spotter run.',
+      'Toggle between the articulated skeleton, male, and female body forms. Click any region on the floating figure to choose exactly what you want to study.',
     defaultModelUrl: null,
-    cameraPosition: [5.6, 2.7, 6.2],
-    cameraTarget: [0, 0.05, 0],
-    presets: [
-      { id: 'skin', label: 'Skin', spotterLabel: 'L1', peel: 0, order: 1 },
-      { id: 'fascia', label: 'Fascia', spotterLabel: 'L4', peel: 0.43, order: 4 },
-      { id: 'muscle', label: 'Muscle', spotterLabel: 'L5', peel: 0.58, order: 5 },
-      { id: 'vessels', label: 'Vessels', spotterLabel: 'L6', peel: 0.72, order: 6 },
-      { id: 'bone', label: 'Bone', spotterLabel: 'L7', peel: 0.86, order: 7 },
-    ],
-    data: skinToBoneData,
+    cameraPosition: [0.95, 0.28, 8.4],
+    cameraTarget: [0, 0.02, 0],
+    presets: [],
+    data: normalizedBodyParts,
   },
   {
     id: 'heart-thorax',
+    mode: 'layered',
     label: 'Heart & Thorax',
     volume: 'Vol. II · Cardiopulmonary Core',
     eyebrow: 'Interactive Medical Atlas · Thoracic Dissection',

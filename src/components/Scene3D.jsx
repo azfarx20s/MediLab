@@ -1,12 +1,20 @@
 import React, { useRef, useEffect, useState, useCallback, Suspense } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls, ContactShadows, Environment, useGLTF } from '@react-three/drei'
 import { Plus, Minus, Upload, Box, GitBranch, X, AlertCircle } from 'lucide-react'
 import * as THREE from 'three'
-import AnatomyModel from './AnatomyModel'
+import FloatingBody3D from './FloatingBody3D'
 import HeartThoraxModel from './HeartThoraxModel'
 import GLBAnatomyModel from './GLBAnatomyModel'
 import ModelErrorBoundary from './ModelErrorBoundary'
+
+function getFullBodyDistance(aspect) {
+  const safeAspect = Math.max(aspect, 0.45)
+  const tanHalfFov = Math.tan((38 * Math.PI) / 360)
+  const verticalDist = (5.75 / 2) / tanHalfFov
+  const horizontalDist = (2.45 / 2) / (tanHalfFov * safeAspect)
+  return THREE.MathUtils.clamp(Math.max(verticalDist, horizontalDist), 7.8, 12.2)
+}
 
 function CameraRig({
   controlsRef,
@@ -14,12 +22,14 @@ function CameraRig({
   isolated,
   modelUrl,
   regionId,
+  regionMode,
   basePosition,
   baseTarget,
   zoomRequest,
   onZoomHandled,
   cancelSignal,
 }) {
+  const { size } = useThree()
   const isTransitioning = useRef(false)
   const desiredPos = useRef(new THREE.Vector3(...basePosition))
   const desiredTarget = useRef(new THREE.Vector3(...baseTarget))
@@ -29,13 +39,24 @@ function CameraRig({
   }, [cancelSignal])
 
   useEffect(() => {
-    if (selectedPart && !modelUrl && regionId === 'skin-to-bone') {
-      desiredTarget.current.set(0, selectedPart.position[1] + 0.05, 0)
-      if (isolated) {
-        desiredPos.current.set(4.6, selectedPart.position[1] + 1.75, 4.9)
+    const aspect = size.width / Math.max(size.height, 1)
+
+    if (regionMode === 'full-body' && !modelUrl) {
+      if (selectedPart) {
+        const distScale = aspect < 0.72 ? 1.38 : aspect < 1.05 ? 1.16 : 1.0
+        const focusDist = (selectedPart.focusDistance || 3.4) * distScale
+        desiredTarget.current.set(0, selectedPart.focusY, 0)
+        desiredPos.current.set(0.55, selectedPart.focusY + 0.14, focusDist)
+      } else {
+        const homeDist = getFullBodyDistance(aspect)
+        desiredTarget.current.set(0, 0.02, 0)
+        desiredPos.current.set(0.95, 0.28, homeDist)
       }
       isTransitioning.current = true
-    } else if (selectedPart && !modelUrl && regionId === 'heart-thorax') {
+      return
+    }
+
+    if (selectedPart && !modelUrl && regionId === 'heart-thorax') {
       desiredTarget.current.set(
         selectedPart.position[0],
         selectedPart.position[1] * 0.55 + 0.05,
@@ -56,24 +77,36 @@ function CameraRig({
       desiredPos.current.set(...basePosition)
       isTransitioning.current = true
     }
-  }, [selectedPart, isolated, modelUrl, regionId, basePosition, baseTarget])
+  }, [
+    selectedPart,
+    isolated,
+    modelUrl,
+    regionId,
+    regionMode,
+    basePosition,
+    baseTarget,
+    size.width,
+    size.height,
+  ])
 
   useEffect(() => {
     if (!zoomRequest || !controlsRef.current) return
     const cam = controlsRef.current.object
     const target = controlsRef.current.target
     const dir = cam.position.clone().sub(target)
+    const minDist = regionMode === 'full-body' ? 2.2 : 3.0
+    const maxDist = regionMode === 'full-body' ? 13.5 : 11.5
     const nextLength = THREE.MathUtils.clamp(
-      dir.length() + (zoomRequest.dir === 'in' ? -1.1 : 1.1),
-      3.0,
-      11.5
+      dir.length() + (zoomRequest.dir === 'in' ? -1.05 : 1.05),
+      minDist,
+      maxDist
     )
     dir.setLength(nextLength)
     desiredPos.current.copy(target).add(dir)
     desiredTarget.current.copy(target)
     isTransitioning.current = true
     onZoomHandled()
-  }, [zoomRequest, controlsRef, onZoomHandled])
+  }, [zoomRequest, controlsRef, onZoomHandled, regionMode])
 
   useFrame((_, delta) => {
     const controls = controlsRef.current
@@ -105,9 +138,12 @@ function LoadingWireframe() {
 }
 
 export default function Scene3D({
-  regionId = 'skin-to-bone',
-  cameraPosition = [5.6, 2.7, 6.2],
-  cameraTarget = [0, 0.05, 0],
+  regionId = 'whole-body',
+  regionMode = 'full-body',
+  showSkeleton = true,
+  sex = 'male',
+  cameraPosition = [0.95, 0.28, 8.4],
+  cameraTarget = [0, 0.02, 0],
   data,
   selectedPart,
   activePlate,
@@ -197,7 +233,7 @@ export default function Scene3D({
   const handleModelError = useCallback((err) => {
     console.error('GLB load failed:', err)
     setModelError(
-      'Could not read this .glb file (try an uncompressed glTF-binary export). Showing procedural fallback.'
+      'Could not read this .glb file (try an uncompressed glTF-binary export). Showing built-in fallback.'
     )
     setModelUrl(null)
     setModelLabel('')
@@ -215,25 +251,30 @@ export default function Scene3D({
 
   const matchedCount = discoveredMeshes.filter((m) => m.matchedPartId).length
   const showMapper = Boolean(modelUrl && !spotterMode)
+  const isFullBody = regionMode === 'full-body'
+  const specimenLabel =
+    isFullBody && !showSkeleton && activePlate?.bodyName
+      ? activePlate.bodyName
+      : activePlate?.name || 'Full Region'
 
-  const proceduralScene =
-    regionId === 'heart-thorax' ? (
-      <HeartThoraxModel
-        data={data}
-        selectedPart={selectedPart}
-        isolated={isolated}
-        peelAmount={peelAmount}
-        onSelect={onSelect}
-      />
-    ) : (
-      <AnatomyModel
-        data={data}
-        selectedPart={selectedPart}
-        isolated={isolated}
-        peelAmount={peelAmount}
-        onSelect={onSelect}
-      />
-    )
+  const proceduralScene = isFullBody ? (
+    <FloatingBody3D
+      parts={data}
+      showSkeleton={showSkeleton}
+      sex={sex}
+      selectedPart={selectedPart}
+      onSelect={onSelect}
+      freezeFloat={Boolean(selectedPart) || spotterMode}
+    />
+  ) : (
+    <HeartThoraxModel
+      data={data}
+      selectedPart={selectedPart}
+      isolated={isolated}
+      peelAmount={peelAmount}
+      onSelect={onSelect}
+    />
+  )
 
   return (
     <div
@@ -261,14 +302,16 @@ export default function Scene3D({
       />
 
       {/* Top-Left Specimen Metadata */}
-      <div className="absolute top-5 left-6 z-10 pointer-events-none flex flex-col gap-0.5 max-w-[55%]">
+      <div className="absolute top-5 left-5 sm:left-6 z-10 pointer-events-none flex flex-col gap-0.5 max-w-[55%]">
         <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7A7063]">
           {modelUrl
             ? `GLB · ${modelLabel}`
-            : `Specimen · Fig. 0${activePlate?.peelOrder || 1} / 0${data.length}`}
+            : isFullBody
+              ? `${showSkeleton ? 'Skeleton' : 'Body'} · ${sex === 'female' ? 'Female' : 'Male'}`
+              : `Specimen · Fig. 0${activePlate?.peelOrder || 1} / 0${data.length}`}
         </span>
         <span className="font-serif italic text-lg text-[#1C1917] leading-tight truncate">
-          {spotterMode ? 'Unlabeled Specimen' : activePlate?.name || 'Full Region'}
+          {spotterMode ? 'Unlabeled Specimen' : selectedPart ? specimenLabel : isFullBody ? 'Whole Human Figure' : specimenLabel}
         </span>
       </div>
 
@@ -295,11 +338,11 @@ export default function Scene3D({
           <button
             type="button"
             onClick={handleUseProcedural}
-            title="Switch back to procedural model"
+            title="Switch back to built-in model"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFDF8]/92 hover:bg-[#1C1917] text-[#1C1917] hover:text-[#FFFDF8] border border-[#D7CEC0] font-mono text-[10px] uppercase tracking-widest transition-colors cursor-pointer shadow-xs"
           >
             <Box className="w-3 h-3" />
-            <span className="hidden sm:inline">Procedural</span>
+            <span className="hidden sm:inline">Built-in</span>
           </button>
         )}
 
@@ -414,7 +457,7 @@ export default function Scene3D({
       <div className="absolute bottom-5 left-6 z-10 pointer-events-none hidden sm:flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7A7063]">
         <span>Drag to orbit</span>
         <span className="w-1 h-1 rounded-full bg-[#B5AA98]" />
-        <span>Click layer to study</span>
+        <span>{isFullBody ? 'Click part for options' : 'Click layer to study'}</span>
         <span className="w-1 h-1 rounded-full bg-[#B5AA98]" />
         <span>Drop .glb to swap</span>
       </div>
@@ -425,7 +468,7 @@ export default function Scene3D({
           type="button"
           onClick={() => setZoomRequest({ dir: 'in', ts: Date.now() })}
           aria-label="Zoom in"
-          className="w-8 h-8 rounded-full bg-[#FFFDF8]/90 hover:bg-[#1C1917] text-[#1C1917] hover:text-[#FFFDF8] border border-[#D7CEC0] flex items-center justify-center transition-colors duration-200 cursor-pointer shadow-xs"
+          className="w-9 h-9 rounded-full bg-[#FFFDF8]/90 hover:bg-[#1C1917] text-[#1C1917] hover:text-[#FFFDF8] border border-[#D7CEC0] flex items-center justify-center transition-colors duration-200 cursor-pointer shadow-xs"
         >
           <Plus className="w-3.5 h-3.5" />
         </button>
@@ -433,7 +476,7 @@ export default function Scene3D({
           type="button"
           onClick={() => setZoomRequest({ dir: 'out', ts: Date.now() })}
           aria-label="Zoom out"
-          className="w-8 h-8 rounded-full bg-[#FFFDF8]/90 hover:bg-[#1C1917] text-[#1C1917] hover:text-[#FFFDF8] border border-[#D7CEC0] flex items-center justify-center transition-colors duration-200 cursor-pointer shadow-xs"
+          className="w-9 h-9 rounded-full bg-[#FFFDF8]/90 hover:bg-[#1C1917] text-[#1C1917] hover:text-[#FFFDF8] border border-[#D7CEC0] flex items-center justify-center transition-colors duration-200 cursor-pointer shadow-xs"
         >
           <Minus className="w-3.5 h-3.5" />
         </button>
@@ -446,12 +489,12 @@ export default function Scene3D({
         onPointerMissed={onClearSelection}
       >
         <color attach="background" args={['#EFE9DD']} />
-        <fog attach="fog" args={['#EFE9DD', 14, 28]} />
+        <fog attach="fog" args={['#EFE9DD', 15, 30]} />
 
-        <ambientLight intensity={0.72} color="#FFFDF8" />
+        <ambientLight intensity={0.76} color="#FFFDF8" />
         <directionalLight
           position={[7, 11, 7]}
-          intensity={1.2}
+          intensity={1.18}
           color="#FFF7EA"
           castShadow
           shadow-mapSize={[1024, 1024]}
@@ -475,7 +518,7 @@ export default function Scene3D({
                 manualMappings={manualMappings}
                 selectedPart={selectedPart}
                 isolated={isolated}
-                peelAmount={peelAmount}
+                peelAmount={isFullBody ? 0 : peelAmount}
                 onSelect={onSelect}
                 onMeshesDiscovered={handleMeshesDiscovered}
               />
@@ -486,12 +529,12 @@ export default function Scene3D({
         )}
 
         <ContactShadows
-          position={[0, -2.22, 0]}
-          opacity={0.28}
+          position={[0, isFullBody ? -2.42 : -2.22, 0]}
+          opacity={0.26}
           color="#4A4035"
-          scale={10}
-          blur={2.8}
-          far={4.2}
+          scale={isFullBody ? 6.5 : 10}
+          blur={3.0}
+          far={4.4}
         />
 
         <OrbitControls
@@ -502,7 +545,7 @@ export default function Scene3D({
           enableZoom={false}
           enablePan={false}
           minPolarAngle={Math.PI * 0.14}
-          maxPolarAngle={Math.PI * 0.68}
+          maxPolarAngle={isFullBody ? Math.PI * 0.82 : Math.PI * 0.68}
           target={cameraTarget}
           onStart={() => setCancelCamSignal((prev) => prev + 1)}
         />
@@ -513,6 +556,7 @@ export default function Scene3D({
           isolated={isolated}
           modelUrl={modelUrl}
           regionId={regionId}
+          regionMode={regionMode}
           basePosition={cameraPosition}
           baseTarget={cameraTarget}
           zoomRequest={zoomRequest}
